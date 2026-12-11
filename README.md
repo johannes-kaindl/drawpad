@@ -6,13 +6,25 @@
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.15.1%2B%20%C2%B7%20desktop%20%26%20mobile-7c3aed)
 
+<p align="center"><img src="docs/images/hero.png" alt="A sketch of a house, hills, a tree and a sun, drawn in the DrawPad window; the toolbar above offers pen, eraser, three colours, three line widths, undo, redo, Done and Discard" width="820"></p>
+
 DrawPad is made for the iPad with the Apple Pencil, and it works the same with a graphics tablet, a mouse or a finger. A sketch is an ordinary SVG file in your vault. It sits in a note as a normal image, every plugin and every browser can read it, and Obsidian Sync transfers it in its default setting. Nothing leaves your device: the plugin makes no network requests.
 
 The plugin is under construction and not published yet; the first release follows once the drawing surface has been measured on the iPad.
 
 ## Images
 
-Screenshots and a short clip follow with the first release. They are recorded from a fixed demo vault, not drawn by hand.
+A sketch sits in a note as a normal image, with a pen button in its corner that opens it again.
+
+<img src="docs/images/embed.png" alt="A note with a short text and an embedded sketch of a house, hills, a tree and a sun; a pen button sits in the top right corner of the picture" width="820">
+
+On a phone the toolbar shrinks to icon buttons, with colour and line width as one button each. Click the preview for the full picture.
+
+<a href="docs/images/phone-toolbar.png"><img src="docs/images/thumbs/phone-toolbar.png" alt="The compact toolbar in a narrow window: pen and eraser as icons, colour and line width as one button each, undo and redo as icons, then Done and Discard, with one stroke drawn below" width="380"></a>
+
+The settings tab, in full. Click the preview for the full picture.
+
+<a href="docs/images/settings.png"><img src="docs/images/thumbs/settings.png" alt="The DrawPad settings tab from the help row to the measurement area: pen sliders, input toggles, paper, finger setting, restore defaults and the option to record pressure samples" width="380"></a>
 
 ## Features
 
