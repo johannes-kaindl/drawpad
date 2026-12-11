@@ -1,0 +1,112 @@
+// vendored from obsidian-kit@0.147.0, src/apps/drawpad/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+/** Einstellungs-Tab von DrawPad (Spec § 5): deklarativ über `getSettingDefinitions` (Floor 1.15.1, kein `display()`), Hilfe-Zeile und Bereiche der Kit-Übersicht. Bereiche: Stift (die fünf Regler), Eingabe
+ *  (Vorhersage, Coalesced, `desynchronized`), Skizze (Papier, Finger-Einstellung als Segment-Schalter, „Startwerte wiederherstellen“ mit Bestätigung), Messung („Druckproben aufzeichnen“, Standard aus).
+ *  Die Finger-Einstellung gilt nur für dieses Gerät und steht NICHT in `data.json` (`sketch-device`). */
+import { PluginSettingTab, type App, type Plugin, type Setting, type SettingDefinitionItem } from "obsidian";
+import { getLang, t } from "../../../kit/i18n";
+import type { FingerSetting } from "../../../kit/sketch-view";
+import { confirmAction } from "../../../kit-obsidian/confirm";
+import { buildSegmentedControl } from "../../../kit-obsidian/segmented-control";
+import { installSettingsOverviewRefresh, settingsOverviewDefinitions, type SettingsArea } from "../../../kit-obsidian/settings-overview";
+import { NUMBER_KEYS, NUMBER_LIMITS, type DrawPadSettings, type NumberKey } from "../core/settings";
+import type { DrawpadApp } from "./app";
+
+const BOOLEAN_KEYS = ["predicted", "coalesced", "desynchronized", "paper", "recordPressure"] as const;
+type BooleanKey = (typeof BOOLEAN_KEYS)[number];
+
+/** Anzeige eines Reglers: Ganzzahlen ohne, Bruchwerte mit einer oder zwei Stellen. */
+const show = (key: NumberKey) => (v: number): string => (NUMBER_LIMITS[key].step >= 1 ? String(v) : String(Math.round(v * 100) / 100));
+
+export class DrawPadSettingTab extends PluginSettingTab {
+  constructor(app: App, plugin: Plugin, private readonly host: DrawpadApp) {
+    super(app, plugin);
+    installSettingsOverviewRefresh(this, () => this.areas());
+  }
+
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    const lang = getLang() === "de" ? "de" : "en";
+    return settingsOverviewDefinitions({ help: { repo: "drawpad", lang }, areas: this.areas(), lang });
+  }
+
+  private slider(key: NumberKey, name: string, desc: string): SettingDefinitionItem {
+    const l = NUMBER_LIMITS[key];
+    return { name, desc, control: { type: "slider", key, min: l.min, max: l.max, step: l.step, displayFormat: show(key) } } as unknown as SettingDefinitionItem;
+  }
+
+  private toggle(key: BooleanKey, name: string, desc: string): SettingDefinitionItem {
+    return { name, desc, control: { type: "toggle", key } } as unknown as SettingDefinitionItem;
+  }
+
+  private areas(): SettingsArea[] {
+    return [
+      {
+        kind: "fach", name: t("group.pen"), desc: t("area.penDesc"),
+        displayValue: () => String(this.host.settings.strokeWidth),
+        items: [
+          this.slider("strokeWidth", t("set.strokeWidth"), t("set.strokeWidthDesc")),
+          this.slider("smoothing", t("set.smoothing"), t("set.smoothingDesc")),
+          this.slider("pressureInfluence", t("set.pressureInfluence"), t("set.pressureInfluenceDesc")),
+          this.slider("pressureExponent", t("set.pressureExponent"), t("set.pressureExponentDesc")),
+          this.slider("minDistance", t("set.minDistance"), t("set.minDistanceDesc")),
+        ],
+      },
+      {
+        kind: "fach", name: t("group.input"), desc: t("area.inputDesc"),
+        items: [
+          this.toggle("predicted", t("set.predicted"), t("set.predictedDesc")),
+          this.toggle("coalesced", t("set.coalesced"), t("set.coalescedDesc")),
+          this.toggle("desynchronized", t("set.desynchronized"), t("set.desynchronizedDesc")),
+        ],
+      },
+      {
+        kind: "fach", name: t("group.sketch"), desc: t("area.sketchDesc"),
+        items: [
+          this.toggle("paper", t("set.paper"), t("set.paperDesc")),
+          { name: t("set.finger"), desc: `${t("set.fingerDesc")} ${t("set.fingerAutoDesc")}`, render: (st: Setting) => { this.renderFinger(st); } },
+          { name: t("set.reset"), desc: t("set.resetDesc"), render: (st: Setting) => { this.renderReset(st); } },
+        ],
+      },
+      {
+        kind: "fach", name: t("group.measure"), desc: t("area.measureDesc"),
+        displayValue: () => (this.host.settings.recordPressure ? "●" : "–"),
+        items: [this.toggle("recordPressure", t("set.recordPressure"), t("set.recordPressureDesc", this.host.probeFileHint()))],
+      },
+    ];
+  }
+
+  private renderFinger(setting: Setting): void {
+    setting.setName(t("set.finger")).setDesc(`${t("set.fingerDesc")} ${t("set.fingerAutoDesc")}`);
+    buildSegmentedControl<FingerSetting>(setting.controlEl, {
+      options: [
+        { value: "auto", label: t("set.finger.auto") },
+        { value: "always", label: t("set.finger.always") },
+        { value: "never", label: t("set.finger.never") },
+      ],
+      value: this.host.finger,
+      ariaLabel: t("set.finger"),
+      onChange: (v) => { this.host.setFinger(v); },
+    });
+  }
+
+  private renderReset(setting: Setting): void {
+    setting.setName(t("set.reset")).setDesc(t("set.resetDesc"));
+    setting.addButton((b) => b.setButtonText(t("set.resetButton")).onClick(() => { void this.confirmReset(); }));
+  }
+
+  private async confirmReset(): Promise<void> {
+    const yes = await confirmAction(this.app, { title: t("set.resetTitle"), message: t("set.resetMessage"), confirmLabel: t("set.resetConfirm"), cancelLabel: t("set.resetCancel"), warning: true });
+    if (!yes) return;
+    await this.host.resetSettings();
+    this.update();
+  }
+
+  // ── Wert-Vertrag der deklarativen API ──────────────────────────────────────────────────────────
+  getControlValue(key: string): unknown {
+    return (this.host.settings as unknown as Record<string, unknown>)[key];
+  }
+
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    if (!(NUMBER_KEYS as string[]).includes(key) && !(BOOLEAN_KEYS as readonly string[]).includes(key)) return;
+    await this.host.setSetting(key as keyof DrawPadSettings, value);
+  }
+}

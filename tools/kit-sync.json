@@ -1,21 +1,233 @@
 {
   "sources": {
-    "obsidian-kit": { "ref": "0.145.0" },
-    "code-kit": { "ref": "0.120.0" }
+    "obsidian-kit": {
+      "ref": "0.147.0"
+    },
+    "code-kit": {
+      "ref": "0.121.0"
+    }
   },
   "targets": [
+    {
+      "dir": "src/vendor/kit",
+      "source": "code-kit",
+      "from": "src/ts/pure",
+      "modules": [
+        "bytes-equal",
+        "change-review",
+        "clip-context",
+        "code-spans",
+        "critic-compare",
+        "critic-markup",
+        "critic-proposal",
+        "critic-review",
+        "css-rules",
+        "data-url",
+        "diff",
+        "editor-span",
+        "ensure-dir",
+        "error-message",
+        "fence-body",
+        "fences",
+        "filename-policy",
+        "fnv1a",
+        "fold-case",
+        "folder-scope",
+        "freehand",
+        "history",
+        "i18n",
+        "is-record",
+        "num",
+        "panel-session",
+        "rel-path",
+        "rotation",
+        "rounds",
+        "run-manifest",
+        "safe-markdown",
+        "settings_schema",
+        "sha256",
+        "sketch-svg",
+        "sketch-view",
+        "stroke",
+        "svg-size",
+        "text-anchor",
+        "text-clip",
+        "text-window",
+        "word-diff"
+      ]
+    },
+    {
+      "dir": "src/vendor/kit",
+      "source": "code-kit",
+      "from": "src/ts/web",
+      "modules": [
+        "svg-guard"
+      ],
+      "rewrite": [
+        [
+          "../pure/",
+          "./"
+        ]
+      ]
+    },
+    {
+      "dir": "src/vendor/kit",
+      "source": "obsidian-kit",
+      "from": "src/pure",
+      "modules": [
+        "block-writer",
+        "describe-provider",
+        "drawpad-provider",
+        "filename-sanitizer-source",
+        "image-gen-provider",
+        "note-edit",
+        "ocr-provider",
+        "plugin-id",
+        "pseudonymizer-source",
+        "vault-crews-source",
+        "vault-path",
+        "vault-write-guard"
+      ],
+      "rewrite": [
+        [
+          "../vendor/code-kit/pure/",
+          "./"
+        ]
+      ]
+    },
+    {
+      "dir": "src/vendor/kit-obsidian",
+      "source": "obsidian-kit",
+      "from": "src/obsidian",
+      "modules": [
+        "capability-apis",
+        "clock",
+        "confirm",
+        "create-note",
+        "device-store",
+        "file-snapshot",
+        "folder-suggest",
+        "help-setting",
+        "insert-at-cursor",
+        "panel-accept",
+        "panel-accept-strings",
+        "path-reservation",
+        "pick-note",
+        "plugin-api",
+        "plugin-language",
+        "raster-canvas",
+        "rasterize-svg",
+        "safe-file-name",
+        "segmented-control",
+        "setting-body-host",
+        "settings-overview",
+        "settings_walker",
+        "sketch-device",
+        "sketch-modal",
+        "sketch-request",
+        "sketch-strings",
+        "sketch-surface",
+        "sketch-types",
+        "status-indicator",
+        "write-ports"
+      ],
+      "rewrite": [
+        [
+          "../pure/",
+          "../kit/"
+        ],
+        [
+          "../vendor/code-kit/pure/",
+          "../kit/"
+        ],
+        [
+          "../vendor/code-kit/web/",
+          "../kit/"
+        ]
+      ]
+    },
     {
       "dir": "src/vendor/kit-app/drawpad",
       "source": "obsidian-kit",
       "from": "src/apps/drawpad",
-      "modules": ["index", "strings", "styles"],
-      "rewrite": [["../../obsidian/","../../kit-obsidian/"],["../../pure/","../../kit/"],["../../vendor/code-kit/pure/","../../kit/"],["../../vendor/code-kit/web/","../../kit/"]]
+      "modules": [
+        "index",
+        "strings",
+        "styles"
+      ],
+      "rewrite": [
+        [
+          "../../vendor/code-kit/pure/",
+          "../../kit/"
+        ],
+        [
+          "../../vendor/code-kit/web/",
+          "../../kit/"
+        ],
+        [
+          "../../pure/",
+          "../../kit/"
+        ],
+        [
+          "../../obsidian/",
+          "../../kit-obsidian/"
+        ]
+      ]
+    },
+    {
+      "dir": "src/vendor/kit-app/drawpad/core",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/drawpad/core",
+      "rewrite": [
+        [
+          "../../../vendor/code-kit/pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../vendor/code-kit/web/",
+          "../../../kit/"
+        ],
+        [
+          "../../../pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../obsidian/",
+          "../../../kit-obsidian/"
+        ]
+      ]
+    },
+    {
+      "dir": "src/vendor/kit-app/drawpad/obsidian",
+      "source": "obsidian-kit",
+      "fromDir": "src/apps/drawpad/obsidian",
+      "rewrite": [
+        [
+          "../../../vendor/code-kit/pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../vendor/code-kit/web/",
+          "../../../kit/"
+        ],
+        [
+          "../../../pure/",
+          "../../../kit/"
+        ],
+        [
+          "../../../obsidian/",
+          "../../../kit-obsidian/"
+        ]
+      ]
     },
     {
       "dir": "tests/vendor/kit",
       "source": "obsidian-kit",
       "from": "src/testing",
-      "modules": ["kit-css", "obsidian-mock"]
+      "modules": [
+        "kit-css",
+        "obsidian-mock"
+      ]
     }
   ]
 }

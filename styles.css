@@ -1,0 +1,120 @@
+/* Erzeugt von scripts/build-styles.mjs aus den vendorten CSS-Konstanten — nicht hier ändern, die Quelle liegt in obsidian-kit. Nur Theme-Variablen (UI-STANDARD §3). */
+
+/* ── DRAWPAD_CSS (src/vendor/kit-app/drawpad/styles.ts) ── */
+/* DrawPad — eigenes Stylesheet (Präfix okit-drawpad-). Nur Theme-Variablen, keine Vorrang-Markierung (UI-STANDARD §3). */
+/* Der Knopf an der Einbettung: Stift-Symbol oben rechts im Bild, mindestens 44 px, mit der Tastatur erreichbar; das Bild selbst fängt nichts. */
+.internal-embed.okit-drawpad-embed { position: relative; }
+.okit-drawpad-embed-btn.clickable-icon { position: absolute; top: var(--size-4-2); inset-inline-end: var(--size-4-2); display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--size-4-10) + var(--size-4-1)); min-height: calc(var(--size-4-10) + var(--size-4-1)); background: var(--background-primary); color: var(--text-normal); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); box-shadow: var(--shadow-s); cursor: pointer; }
+.is-mobile button.clickable-icon.okit-drawpad-embed-btn { min-width: calc(var(--size-4-10) + var(--size-4-1)); min-height: calc(var(--size-4-10) + var(--size-4-1)); }
+.okit-drawpad-embed-btn.clickable-icon:hover { background: var(--background-modifier-hover); }
+.okit-drawpad-embed-btn.clickable-icon:focus-visible { outline: 2px solid var(--text-normal); outline-offset: 2px; }
+
+/* Kit: SEGMENTED_CONTROL_CSS */
+.okit-segmented {
+  display: inline-flex; flex-wrap: nowrap; align-items: stretch;
+  border: 1px solid var(--background-modifier-border); border-radius: var(--radius-s);
+  background: var(--background-secondary); overflow: hidden;
+}
+.okit-segmented-btn {
+  flex: 0 0 auto; margin: 0; padding: var(--size-2-1) var(--size-4-2);
+  border: 0; border-radius: 0; box-shadow: none;
+  background: transparent; color: var(--text-muted);
+  font-size: var(--font-ui-small); cursor: var(--cursor);
+}
+.okit-segmented-btn + .okit-segmented-btn { border-inline-start: 1px solid var(--background-modifier-border); }
+.okit-segmented-btn:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+/* Der gewählte Knopf unterscheidet sich im Schnitt UND durch die Fläche, nicht nur durch Farbe (WCAG 1.4.1). */
+.okit-segmented-btn.is-active {
+  background: var(--background-primary); color: var(--text-normal); font-weight: var(--font-semibold);
+  box-shadow: inset 0 -2px 0 var(--interactive-accent);
+}
+.okit-segmented-btn:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+.okit-segmented-btn:disabled { color: var(--text-faint); cursor: not-allowed; }
+/* Am Telefon eine Tippfläche von mindestens 44 px (Welle 38, K4; vorher rund 21 px bei allen Trägern). Drei Selektorteile mit Element: die Kit-Mobilregel, damit Obsidians Knopfregeln am Telefon nicht gewinnen. */
+.is-mobile .okit-segmented button.okit-segmented-btn {
+  min-height: calc(var(--size-4-10) + var(--size-4-1));
+  min-width: calc(var(--size-4-10) + var(--size-4-1));
+  padding-inline: var(--size-4-3);
+}
+/* Obsidian zieht die Knöpfe einer Einstellungszeile am Telefon (.is-phone .modal) und in einem Behälter bis 400 px (Containerabfrage, auch am Desktop) auf volle Breite. Im Schalter mit overflow hidden lag damit der zweite Knopf außerhalb des Rahmens. Fünf Klassenteile gewinnen gegen beide Obsidian-Regeln (je vier). */
+.setting-item .setting-item-control .okit-segmented[role="radiogroup"] button.okit-segmented-btn { width: auto; max-width: none; }
+/* Reicht in der gestapelten Zeile die Breite nicht, bricht der Schalter in weitere Reihen um: jede Beschriftung bleibt ganz, nur eine, die allein nicht in die Zeile passt, bricht an Wortgrenzen. Die breite Zeile am Desktop bleibt unberührt. Die Trennlinien liegen oben und vorn an jedem Knopf; die am Rand liegenden schneidet der Rahmen ab. */
+.is-phone .modal .setting-item .setting-item-control .okit-segmented[role="radiogroup"] { flex-wrap: wrap; max-width: 100%; }
+.is-phone .modal .setting-item .setting-item-control .okit-segmented[role="radiogroup"] button.okit-segmented-btn {
+  flex: 1 1 auto; height: auto; white-space: normal; overflow-wrap: break-word; line-height: var(--line-height-tight); text-align: center;
+  border-block-start: 1px solid var(--background-modifier-border); border-inline-start: 1px solid var(--background-modifier-border); margin-block-start: -1px; margin-inline-start: -1px;
+}
+@container (max-width: 400px) {
+  .setting-item .setting-item-control .okit-segmented[role="radiogroup"] { flex-wrap: wrap; max-width: 100%; }
+  .setting-item .setting-item-control .okit-segmented[role="radiogroup"] button.okit-segmented-btn {
+    flex: 1 1 auto; height: auto; white-space: normal; overflow-wrap: break-word; line-height: var(--line-height-tight); text-align: center;
+    border-block-start: 1px solid var(--background-modifier-border); border-inline-start: 1px solid var(--background-modifier-border); margin-block-start: -1px; margin-inline-start: -1px;
+  }
+  body:not(.is-mobile) .setting-item .setting-item-control .okit-segmented[role="radiogroup"] button.okit-segmented-btn { min-height: var(--input-height); }
+}
+/* Kit: SETTING_BODY_HOST_CSS */
+/* Der Wirt steht in der Kartengruppe wie eine Zeile: seitlicher Abstand und Trennlinie wie bei den Nachbarn. flow-root hält die Abstände der Kinder im Wirt. */
+.setting-group .okit-setting-body:not(.setting-item) { display: flow-root; position: relative; padding-inline: var(--setting-items-padding-x); }
+.setting-group .okit-setting-body:not(.setting-item):not(:first-child)::before {
+  content: ""; position: absolute; top: calc(-1 * var(--border-width)); inset-inline: var(--setting-items-padding-x);
+  border-top: var(--setting-items-divider-width) solid var(--setting-items-divider-color);
+}
+/* Eigene Zeilen im Block stehen schon eingerückt: ihr seitlicher Abstand entfällt, auch in einer Hülle. */
+.setting-group .okit-setting-body:not(.setting-item) > * { --setting-items-padding-x: 0px; }
+/* Anderer Inhalt bekommt oben und unten den Zeilenabstand; steht vorn oder hinten eine eigene Zeile, bringt sie ihn mit. */
+.setting-group .okit-setting-body:not(.setting-item) > :first-child:not(.setting-item) { margin-top: var(--setting-items-padding-y); }
+.setting-group .okit-setting-body:not(.setting-item) > :last-child:not(.setting-item) { margin-bottom: var(--setting-items-padding-y); }
+.setting-group .okit-setting-body:not(.setting-item) > :first-child:not(.setting-item) > .setting-item:first-child { padding-top: 0; }
+.setting-group .okit-setting-body:not(.setting-item) > :first-child:not(.setting-item) > .setting-item:first-child::before { content: none; }
+.setting-group .okit-setting-body:not(.setting-item) > :last-child:not(.setting-item) > .setting-item:last-child { padding-bottom: 0; }
+/* Eine geschlossene Klapp-Sektion (collapsibleSection) am Ende des Wirts: unter ihrer Überschrift steht nichts, die Linie trennte nur Leerraum ab. */
+.setting-group .okit-setting-body:not(.setting-item) > .okit-collapsible.is-collapsed:last-child > .okit-collapsible-header { border-bottom: 0; }
+/* Kit: SETTINGS_OVERVIEW_CSS */
+.okit-overview-warning .okit-status { font-size: var(--font-ui-medium); color: var(--text-normal); }
+/* Kit: SKETCH_MODAL_CSS */
+.modal.okit-sketch-modal { width: 96vw; max-width: 96vw; height: 92vh; max-height: 92vh; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.is-mobile .modal.okit-sketch-modal { width: 100%; max-width: 100%; height: 100%; max-height: 100%; border-radius: 0; }
+.okit-sketch-modal .modal-header, .okit-sketch-modal .modal-title { display: none; }
+.okit-sketch-modal .modal-content.okit-sketch-content { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 0; margin: 0; overflow: hidden; }
+.okit-sketch-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-4-1); padding: var(--size-4-1) calc(var(--size-4-12) + var(--size-4-3)) var(--size-4-1) var(--size-4-2); background: var(--background-primary); border-bottom: 1px solid var(--background-modifier-border); }
+.okit-sketch-toolbar button.okit-sketch-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--size-4-1); min-width: calc(var(--size-4-10) + var(--size-4-1)); min-height: calc(var(--size-4-10) + var(--size-4-1)); padding: 0 var(--size-4-3); }
+.is-mobile .okit-sketch-toolbar button.okit-sketch-btn { min-width: calc(var(--size-4-10) + var(--size-4-1)); min-height: calc(var(--size-4-10) + var(--size-4-1)); }
+.okit-sketch-toolbar button.okit-sketch-btn.is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
+.okit-sketch-toolbar button.okit-sketch-btn:focus-visible { outline: 2px solid var(--text-normal); outline-offset: 2px; }
+.okit-sketch-toolbar button.okit-sketch-btn.is-color::before { content: ""; width: var(--size-4-4); height: var(--size-4-4); border-radius: 50%; background: var(--okit-sketch-swatch, currentcolor); border: 2px solid var(--background-primary); box-shadow: 0 0 0 1px var(--text-muted); }
+.okit-sketch-toolbar button.okit-sketch-btn.is-width::before { content: ""; width: var(--size-4-4); height: var(--okit-sketch-line, 4px); border-radius: var(--radius-s); background: currentcolor; }
+.okit-sketch-toolbar button.okit-sketch-btn[disabled] { opacity: 0.4; }
+.okit-sketch-toolbar button.okit-sketch-btn .okit-sketch-btn-icon { display: none; align-items: center; justify-content: center; }
+.okit-sketch-toolbar:not(.is-compact) button.okit-sketch-btn.okit-sketch-compact-only { display: none; }
+.okit-sketch-toolbar.is-compact button.okit-sketch-btn.okit-sketch-wide-only { display: none; }
+.okit-sketch-toolbar.is-compact { gap: var(--size-4-1); padding-inline-start: var(--size-4-1); }
+.okit-sketch-toolbar.is-compact button.okit-sketch-btn { padding: 0 var(--size-4-2); }
+.okit-sketch-toolbar.is-compact button.okit-sketch-btn.is-icon { padding: 0; }
+.okit-sketch-toolbar.is-compact button.okit-sketch-btn.is-icon .okit-sketch-btn-icon { display: inline-flex; }
+.okit-sketch-toolbar.is-compact button.okit-sketch-btn.is-icon .okit-sketch-btn-label { display: none; }
+.okit-sketch-state { flex: 1 1 0; min-width: var(--size-4-12); color: var(--text-muted); font-size: var(--font-ui-smaller); line-height: var(--line-height-tight); text-align: end; }
+/* Kit: SKETCH_SURFACE_CSS */
+.okit-sketch { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
+.okit-sketch-stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; touch-action: none; user-select: none; background: var(--background-secondary); }
+.okit-sketch-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; touch-action: none; }
+.okit-sketch-live { pointer-events: none; }
+.okit-sketch-frame {
+  position: absolute; box-sizing: border-box; pointer-events: none;
+  left: var(--okit-sketch-frame-left, 0); top: var(--okit-sketch-frame-top, 0); width: var(--okit-sketch-frame-width, 100%); height: var(--okit-sketch-frame-height, 100%);
+  border: 1px solid var(--interactive-accent);
+  box-shadow: 0 0 0 9999px var(--okit-sketch-scrim, rgba(0, 0, 0, 0.45));
+}
+.okit-sketch-stage:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+.okit-sketch-status { position: absolute; left: var(--size-4-2); right: var(--size-4-2); bottom: var(--size-4-2); padding: var(--size-4-2) var(--size-4-3); border-radius: var(--radius-m); background: var(--background-primary); border: 1px solid var(--background-modifier-border); color: var(--text-normal); font-size: var(--font-ui-small); pointer-events: none; }
+.okit-sketch-status.is-full { border-color: var(--text-error); color: var(--text-error); }
+.okit-sketch-hidden { display: none; }
+/* Kit: STATUS_INDICATOR_CSS */
+.okit-status { display: flex; gap: var(--size-2-2); align-items: center; font-size: var(--font-ui-small); color: var(--text-muted); }
+.okit-status-icon { display: inline-flex; align-items: center; }
+.okit-status-icon svg { width: 14px; height: 14px; }
+.okit-status.is-ok .okit-status-icon { color: var(--text-success); }
+.okit-status.is-error .okit-status-icon { color: var(--text-error); }
+.okit-status.is-warning .okit-status-icon { color: var(--text-warning); }
+.okit-status.is-checking .okit-status-icon svg { animation: okit-status-spin 1.2s linear infinite; }
+@keyframes okit-status-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .okit-status.is-checking .okit-status-icon svg { animation: none; } }
