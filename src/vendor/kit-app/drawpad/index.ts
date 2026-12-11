@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.0, src/apps/drawpad/index.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.147.1, src/apps/drawpad/index.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** DrawPad als App im Kit (Welle 45, Etappe 4): Stift-Einstellungen, Ablage von Skizzen als SVG-Datei, Befehle, Knopf an der Einbettung und die Plugin-API v1 (`requestSketch`, Vertrag `drawpad-provider`).
  *  Die Zeichenfläche und das Fenster sind Kit-Bausteine (`buildSketchSurface`, `openSketch`); DrawPad ist ihr erster Wirt. Das Plugin im Repo trägt nur Manifest, `main.ts` (Klasse `extends Plugin`, ruft `mountDrawpad`),
  *  `styles.css` (Kopie von `DRAWPAD_CSS`) und Doku. Kein Export über das Haupt-Barrel; vendort wird `src/apps/drawpad/` nach `src/vendor/kit-app/drawpad/`.

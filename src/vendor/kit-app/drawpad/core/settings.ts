@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.0, src/apps/drawpad/core/settings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.147.1, src/apps/drawpad/core/settings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Einstellungen von DrawPad (Spec § 4.1 und § 5): die Startwerte des iPad-Laufs vom 2026-11-28 („die Starteinstellungen waren super“), Grenzen je Regler und die Prüfung beim Laden.
  *  Gespeichert wird nur, was über Sync geteilt werden darf. Die Finger-Einstellung und alles, was ein einzelnes Gerät betrifft (Stift gesehen, Druckobergrenze), liegen gerätelokal (`obsidian-kit` `sketch-device`):
  *  über Sync geteilte Werte machten das iPhone zum iPad (Spec § 4.3). */

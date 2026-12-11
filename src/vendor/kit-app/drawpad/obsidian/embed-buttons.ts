@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.0, src/apps/drawpad/obsidian/embed-buttons.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.147.1, src/apps/drawpad/obsidian/embed-buttons.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Knopf an der Einbettung (Spec § 4.4): an jeder eingebetteten `.svg`, die DrawPad-Metadaten trägt, steht in Lese- und Live-Vorschau-Ansicht ein Knopf mit Stift-Symbol, der weiterzeichnet.
  *  Mindestens 44 px, `aria-label`, mit der Tastatur erreichbar (ein echter `button`). Die Notiz scrollt weiter frei: es gibt keinen Tipp-Handler auf dem Bild selbst, nur auf dem Knopf.
  *

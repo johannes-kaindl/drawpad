@@ -3,8 +3,8 @@
   "version": "0.121.0",
   "sha": "c5d7128",
   "vendored": "bytes-equal.ts, change-review.ts, clip-context.ts, code-spans.ts, critic-compare.ts, critic-markup.ts, critic-proposal.ts, critic-review.ts, css-rules.ts, data-url.ts, diff.ts, editor-span.ts, ensure-dir.ts, error-message.ts, fence-body.ts, fences.ts, filename-policy.ts, fnv1a.ts, fold-case.ts, folder-scope.ts, freehand.ts, history.ts, i18n.ts, is-record.ts, num.ts, panel-session.ts, rel-path.ts, rotation.ts, rounds.ts, run-manifest.ts, safe-markdown.ts, settings_schema.ts, sha256.ts, sketch-svg.ts, sketch-view.ts, stroke.ts, svg-size.ts, text-anchor.ts, text-clip.ts, text-window.ts, word-diff.ts, svg-guard.ts",
-  "obsidian_kit_version": "0.147.0",
-  "obsidian_kit_sha": "867b86d",
+  "obsidian_kit_version": "0.147.1",
+  "obsidian_kit_sha": "fb66f59",
   "obsidian_kit_vendored": "block-writer.ts, describe-provider.ts, drawpad-provider.ts, filename-sanitizer-source.ts, image-gen-provider.ts, note-edit.ts, ocr-provider.ts, plugin-id.ts, pseudonymizer-source.ts, vault-crews-source.ts, vault-path.ts, vault-write-guard.ts",
   "license": "AGPL-3.0-or-later"
 }

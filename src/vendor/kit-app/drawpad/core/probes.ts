@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.0, src/apps/drawpad/core/probes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.147.1, src/apps/drawpad/core/probes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Druckproben (Messung, Spec § 5 und Etappe 5): je Strich die Druckreihe, die Zeigerart, die Zahl der Coalesced-Ereignisse je Ereignis und die Dauer; KEINE Koordinaten (keine Handschrift in Messdaten).
  *  Die Datei liegt im Plugin-Ordner und heißt `druckproben-<Gerät>-<Datum>.json`; sie wird je Tag und Gerät fortgeschrieben. Rein: Form der Datei und Name; das Schreiben tut die Hülle. */
 

@@ -1,9 +1,11 @@
-// vendored from obsidian-kit@0.147.0, src/apps/drawpad/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.147.1, src/apps/drawpad/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Das Stylesheet von DrawPad ('DRAWPAD_CSS'): die Regeln des Knopfs an der Einbettung und, wortgleich, jede Kit-Konstante '*_CSS', die die Importmenge von 'index.ts' erreicht (Fläche und Fenster der Skizze, Segment-Schalter, Einstellungs-Übersicht und was sie nach sich zieht).
  *  Das Plugin kopiert den Text in seine 'styles.css'; 'tests/apps/app-css-closure.test.ts' hält die Kit-Blöcke gegen die Konstanten (ändert sich eine, wird er rot, dann neu erzeugen). Die Konstante bleibt ein reines Literal ('tests/kit-css-literal.test.ts'). */
 export const DRAWPAD_CSS = `/* DrawPad — eigenes Stylesheet (Präfix okit-drawpad-). Nur Theme-Variablen, keine Vorrang-Markierung (UI-STANDARD §3). */
 /* Der Knopf an der Einbettung: Stift-Symbol oben rechts im Bild, mindestens 44 px, mit der Tastatur erreichbar; das Bild selbst fängt nichts. */
 .internal-embed.okit-drawpad-embed { position: relative; }
+/* Lesesicht: dort ist die Einbettung ein Inline-Span, an dem ein absolut gesetzter Knopf unter dem Bild landet (gemessen 2026-12-11, Obsidian 1.15.1: 344 px unter der Oberkante); als Inline-Block umschließt der Span das Bild. Die Live-Vorschau trägt einen Block und bleibt unberührt. */
+span.internal-embed.okit-drawpad-embed { display: inline-block; max-width: 100%; }
 .okit-drawpad-embed-btn.clickable-icon { position: absolute; top: var(--size-4-2); inset-inline-end: var(--size-4-2); display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--size-4-10) + var(--size-4-1)); min-height: calc(var(--size-4-10) + var(--size-4-1)); background: var(--background-primary); color: var(--text-normal); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); box-shadow: var(--shadow-s); cursor: pointer; }
 .is-mobile button.clickable-icon.okit-drawpad-embed-btn { min-width: calc(var(--size-4-10) + var(--size-4-1)); min-height: calc(var(--size-4-10) + var(--size-4-1)); }
 .okit-drawpad-embed-btn.clickable-icon:hover { background: var(--background-modifier-hover); }

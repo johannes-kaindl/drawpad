@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.0, src/apps/drawpad/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.147.1, src/apps/drawpad/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Texte von DrawPad (UI-STANDARD §10): EN kanonisch, DE vollständig. Die Hilfe-Zeile der Einstellungen trägt das Kit (`helpSettingDefinitionFor`), hier stehen nur die Schlüssel der App; die Texte der Zeichenfläche
  *  und des Skizzen-Fensters stehen im Kit (`sketch-strings`). Die Schlüsselmengen prüft `tests/apps/drawpad/strings.test.ts`. */
 

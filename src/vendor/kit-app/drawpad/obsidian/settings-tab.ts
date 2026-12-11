@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.0, src/apps/drawpad/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.147.1, src/apps/drawpad/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Einstellungs-Tab von DrawPad (Spec § 5): deklarativ über `getSettingDefinitions` (Floor 1.15.1, kein `display()`), Hilfe-Zeile und Bereiche der Kit-Übersicht. Bereiche: Stift (die fünf Regler), Eingabe
  *  (Vorhersage, Coalesced, `desynchronized`), Skizze (Papier, Finger-Einstellung als Segment-Schalter, „Startwerte wiederherstellen“ mit Bestätigung), Messung („Druckproben aufzeichnen“, Standard aus).
  *  Die Finger-Einstellung gilt nur für dieses Gerät und steht NICHT in `data.json` (`sketch-device`). */

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.0, src/apps/drawpad/obsidian/probe-writer.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.147.1, src/apps/drawpad/obsidian/probe-writer.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Schreibt die Druckproben (Messung): je Strich eine Probe, die Datei im Plugin-Ordner `druckproben-<Gerät>-<Datum>.json` wird fortgeschrieben. Aufrufe laufen nacheinander (eine Kette), ein Fehler beim
  *  Schreiben wird gemeldet und bricht die Messung nicht ab. Keine Koordinaten (`core/probes`). */
 import type { DataAdapter } from "obsidian";

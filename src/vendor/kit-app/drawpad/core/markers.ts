@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.0, src/apps/drawpad/core/markers.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.147.1, src/apps/drawpad/core/markers.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Erkennung „trägt DrawPad-Metadaten“ an einem Textanfang (Spec § 4.4: der Knopf an der Einbettung erscheint nur an Skizzen von DrawPad) und die Treffersuche „Cursor auf einem Link“.
  *  Der Schreiber (`writeSketchSvg`, code-kit) legt `<metadata id="drawpad">` mit `"format":"drawpad/1"` gleich hinter den Kopf der Datei; ein Anfang von `DRAWPAD_HEAD_CHARS` Zeichen genügt, die Erkennung prüft
  *  nur ihn. Gelesen wird die Datei vom Aufrufer (`embed-buttons.ts`) über `vault.cachedRead`, also aus Obsidians Zwischenspeicher und einmal je Pfad und `mtime`;
