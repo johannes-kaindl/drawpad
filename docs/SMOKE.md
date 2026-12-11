@@ -2,7 +2,7 @@
 
 Runs with `npm run smoke:gui -- --port <port>` against a second Obsidian instance with its own profile. One call with `tools/obsidian-cdp/messlauf.sh` in the parent workspace builds, sets up the staging vault, starts the instance, runs the driver and stops the instance (recipe, ports 9932 to 9934 and the explicit Obsidian 1.15.1 file in the header of `scripts/gui-smoke.ts`). The fixture vault is `fixtures/vault/` and is rebuilt by `npm run smoke:gui -- --setup`.
 
-**Stand: scaffold.** The driver exists and the list of check points is fixed, but it runs only after the obsidian-kit merge, when `src/vendor/kit-app/drawpad` and with it `main.js` exist. Today A1 to A3 are written; B1 to D2 count as "nothing measured" until their measurement is written against the real app.
+**Stand:** all ten check points are written against the real app (obsidian-kit 0.147.0) and run in one call of `tools/obsidian-cdp/messlauf.sh`. Strokes are drawn with real pointer events (`Input.dispatchMouseEvent`, mouse); the pen and the finger are not driven. C2 triggers the `file-menu` event with a stand-in menu object, not with a right click.
 
 ## Check points
 

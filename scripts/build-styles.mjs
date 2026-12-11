@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Erzeugt styles.css aus den vendorten CSS-Konstanten: die eigenen Regeln der App (DRAWPAD_CSS), danach die der Kit-Bausteine, die sie zeichnet (Zeichenfläche, Wirt-Fenster, Segment-Schalter, Bestätigung). Das Kit injiziert kein CSS.
 // Aufruf: `npm run styles` (nach jedem Neu-Vendoring); `tests/wiring.test.ts` vergleicht styles.css damit. Die Konstanten sind reine Literale (Kit-Wächter), deshalb genügt der Text zwischen den Backticks.
-// OFFEN bis zum Kit-Merge: Die Liste unten ist die Form, nicht der Stand. Nach dem Vendoring `grep -rl "_CSS = \`" src/vendor` und die Datei-/Konstantenpaare der Bausteine eintragen, die die App tatsächlich zeichnet (`missingKitCss` im Test nennt jede fehlende Konstante).
+// Seit obsidian-kit 0.147.0 trägt `DRAWPAD_CSS` die Kit-Blöcke der App (Fläche, Fenster, Segment-Schalter, Einstellungs-Übersicht) schon; diese eine Konstante genügt (`tests/wiring.test.ts` prüft über `missingKitCss`).
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

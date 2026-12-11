@@ -1,29 +1,28 @@
 /**
  * GUI-Smoke — fährt die Prüfpunkte aus docs/SMOKE.md gegen ein LAUFENDES Obsidian (CORE-TEST-02 b).
  *
- * STAND: Gerüst (Welle 45, Linie drawpad, Helfer D). Gemessen werden heute nur die Punkte, die sich aus Obsidians öffentlicher Oberfläche
- * ergeben (Plugin aktiv, API `version: 1`, Befehle). Alle übrigen Punkte stehen in der Soll-Liste und zählen bis zur Messung als
- * „nichts gemessen“ (Exit 1); sie werden nach dem Kit-Merge gegen die echte App geschrieben (DOM-Anker der Zeichenfläche und der Einbettung
- * kennt erst die App). Der Treiber fährt NICHT vor dem Kit-Merge: `src/vendor/kit-app/drawpad` und damit `main.js` gibt es noch nicht.
+ * STAND (Welle 45, Linie drawpad): alle zehn Punkte sind gegen die echte App geschrieben. Gezeichnet wird mit echten Zeigerereignissen
+ * (`Input.dispatchMouseEvent`, siehe `scripts/sketch-input.ts`), die Anker stammen aus den vendorten Quellen (`okit-sketch-*`, `okit-drawpad-embed-btn`).
+ * Grenze: das Dateimenü (C2) wird mit einer Menü-Attrappe ausgelöst, nicht mit einem Rechtsklick; Stift und Finger (nur Maus) sind nicht gefahren.
  *
  * Soll-Liste (Spec § 4.4, § 5, § 6):
  *   A1 Plugin aktiv · A2 API `version: 1` und `requestSketch` · A3 Befehle „Neue Skizze“, „Skizze weiterzeichnen …“, „Ausgewählte Skizze weiterzeichnen“
  *   B1 Neue Skizze legt Datei UND Link an (erst beim ersten Speichern; ohne Striche nichts) · B2 Verwerfen entfernt Datei und Link
  *   C1 Weiterzeichnen-Knopf an der Einbettung, mindestens 44 px, mit `aria-label` · C2 Dateimenü „In DrawPad weiterzeichnen“ · C3 Befehl „Skizze weiterzeichnen …“
- *   D1 Verdeckungsprobe der Leiste im Vollbild-Fenster (`messeErreichbarkeit`) · D2 Einstellungen: Hilfe-Zeile zuerst
+ *   D1 Verdeckungsprobe der Leiste (`elementFromPoint` je Knopf) · D2 Einstellungen: Hilfe-Zeile zuerst
  *
  * ## Zweitinstanz (eigenes Profil, eigener Port — NICHT die reguläre Instanz 9222 anfassen; `--port` ist Pflicht)
  *
  * Ports der Linie drawpad in Welle 45: 9932 bis 9934. Obsidian 1.15.1 wird ausdrücklich gewählt, nie die Standardwahl (seit Dach `c0f3493`
  * bricht sie mit Exit 2 ab, wenn im Profil nur die Beta 1.16.0 liegt): `ASAR` für `messlauf.sh`, `PILOT_ASAR` für TS-Messskripte.
  *
- * Lauf: `tools/obsidian-cdp/messlauf.sh` (Dach, README § Messlauf in einem Aufruf) startet die Zweitinstanz, hält den Lock (`--exclusive focus`, davor, mit `export`)
- * und räumt auf; das Rezept steht nur dort. Für diesen Treiber, aus dem Plugin-Ordner und nach dem Kit-Merge:
+ * Lauf: `tools/obsidian-cdp/messlauf.sh` (Dach, README § Messlauf in einem Aufruf) baut das Plugin, stellt den Staging-Vault her, startet die Zweitinstanz (Lock davor, mit `export`) und räumt auf.
+ * `REPO` ist der Ordner des Plugins unter obsidian-plugins (im Hauptcheckout `drawpad`, in einem Arbeitsbaum dessen Ordnername), `VAULT=drawpad` der Name des Staging-Vaults:
  *
- *   export REPO=drawpad PORT=9932 STAGING_VAULTS_DIR=<Staging-Wurzel> \
+ *   export REPO=drawpad VAULT=drawpad PORT=9932 STAGING_VAULTS_DIR=<Staging-Wurzel> \
  *     ASAR="$HOME/.cache/obsidian-plugins-planung/2026-12-05-w42/obsidian-1.15.1.asar" \
  *     PILOT_ASAR="$HOME/.cache/obsidian-plugins-planung/2026-12-05-w42/obsidian-1.15.1.asar" \
- *     && python3 ~/.claude/hooks/obsidian-cdp-lock.py acquire --label drawpad --intent "GUI-Smoke" --exclusive focus --port 9932 --ttl 900 --warten 540 \
+ *     && python3 ~/.claude/hooks/obsidian-cdp-lock.py acquire --label drawpad --intent "GUI-Smoke" --exclusive focus --port 9932 --ttl 700 --warten 540 \
  *     && ../tools/obsidian-cdp/messlauf.sh
  *
  * Der erste Lauf nach dem Anlegen eines Profils ist ein Aufwärmlauf und zählt nicht. Ein frisches Profil fragt „Trust author?“ und startet im
@@ -36,9 +35,10 @@ import { join } from "node:path";
 import { cwd } from "node:process";
 
 import { createBilanz, parseArgs, runDriver } from "../../tools/obsidian-cdp/bilanz.js";
-import { attachTo, bereiteInstanzVor, requireVisible } from "../../tools/obsidian-cdp/cdp.js";
+import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireVisible, schliesseEinstellungen } from "../../tools/obsidian-cdp/cdp.js";
 import { buildVault, requireEigenerBuild, stagingVaultDir } from "../../tools/obsidian-cdp/vault.js";
 import { lehneLaunchAb } from "../../tools/obsidian-cdp/zweitinstanz.js";
+import { bogen, oeffneNotiz, svgDateien, warteAufFenster, warteBisZu, zeichne } from "./sketch-input.js";
 
 const REPO_NAME = "drawpad";
 const PLUGIN_ID = "drawpad";
@@ -59,7 +59,7 @@ const PUNKTE = [
   "D2 Einstellungen: Hilfe-Zeile zuerst",
 ] as const;
 
-const NACH_KIT_MERGE = "Gerüst: Messung folgt nach dem Kit-Merge gegen die echte App (Anker und Ablauf in docs/SMOKE.md)";
+const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2] = PUNKTE;
 
 const bilanz = createBilanz({ punkte: PUNKTE });
 const { record, unmeasured } = bilanz;
@@ -115,21 +115,192 @@ async function main(): Promise<void> {
     record("A2 API version 1 mit requestSketch", api.version === 1 && api.hasRequest, `version=${q(api.version)}, requestSketch=${api.hasRequest}`);
 
     // Die Befehlsnamen stammen aus den Sprachtexten der App (Spec § 5, englisch bei `sprache: "en"`); ein abweichender Wortlaut macht den Punkt rot und gehört dann in diese Muster.
-    const befehle = await cdp.evaluate<string[]>(`return app.commands.listCommands().filter((c) => c.id.startsWith(${q(`${PLUGIN_ID}:`)})).map((c) => c.name);`);
+    // `listCommands()` führt die Prüfung der Editor-Befehle aus und lässt „Ausgewählte Skizze weiterzeichnen“ weg, solange der Cursor auf keinem Skizzen-Link steht; `commands.commands` ist die Registratur.
+    const befehle = await cdp.evaluate<string[]>(`return Object.values(app.commands.commands).filter((c) => c.id.startsWith(${q(`${PLUGIN_ID}:`)})).map((c) => c.name);`);
     const hat = (muster: RegExp): boolean => befehle.some((n) => muster.test(n));
     const alleDrei = hat(/new sketch/i) && hat(/continue sketch/i) && hat(/continue selected sketch/i);
     record("A3 Befehle Neue Skizze, Skizze weiterzeichnen …, Ausgewählte Skizze weiterzeichnen", alleDrei, `Befehle: ${q(befehle)}`);
 
-    // --- B bis D · nach dem Kit-Merge --------------------------------------------
-    // Ablauf je Punkt (Anker kennt die App, nicht dieses Gerüst):
-    //   B1  Befehl „New sketch“ im Fixture-Vault (Notiz „Sketch note“ offen), im Fenster mit echten Zeigerereignissen (`Input.dispatchMouseEvent`) einen Strich ziehen,
-    //       „Done“ klicken; Datei im Anhangordner (`.svg`, trägt `<metadata id="drawpad">`) UND `![[…]]` in der Notiz lesen; ohne Strich nichts angelegt.
-    //   B2  neue Skizze, einen Strich, „Discard“ bestätigen: Datei nicht mehr vorhanden (Papierkorb), Link aus der Notiz entfernt.
-    //   C1  Notiz mit `![[<Skizze>.svg]]` in der Lesesicht: Knopf an der Einbettung, `getBoundingClientRect` ≥ 44 × 44, `aria-label` nicht leer.
-    //   C2  `app.workspace.trigger("file-menu", menu, file, "file-explorer")` mit einem `Menu`: Eintrag „Continue in DrawPad“ vorhanden.
-    //   C3  Befehl „Continue sketch …“: die Dateiwahl öffnet sich und listet nur `.svg`.
-    //   D1  `messeErreichbarkeit` (`pflichtpunkte.ts`) auf die Leiste des Fensters; D2: erste Zeile des Einstellungs-Tabs ist die Hilfe-Zeile.
-    for (const p of PUNKTE) if (!bilanz.eintraege().some((e) => e.name === p)) unmeasured(p, NACH_KIT_MERGE);
+    // --- B · Ablage ------------------------------------------------------------------
+    console.log("B · Ablage");
+    const NOTIZ = "Sketch note";
+    const ORIGINAL = "# Sketch note\n\nA plain note for the smoke run. The driver inserts and removes sketch links here; the file itself stays as it is.\n";
+    const lies = (): Promise<string> => cdp.evaluate<string>(`const f = app.vault.getMarkdownFiles().find((x) => x.basename === ${q(NOTIZ)}); return f ? await app.vault.read(f) : "";`);
+    const raeumeAuf = async (): Promise<void> => {
+      await cdp.evaluate(`
+        for (const f of app.vault.getFiles().filter((x) => x.extension === "svg")) await app.vault.delete(f, true);
+        const n = app.vault.getMarkdownFiles().find((x) => x.basename === ${q(NOTIZ)});
+        if (n) await app.vault.modify(n, ${q(ORIGINAL)});
+        return true;
+      `);
+    };
+    const klickeKnopf = async (name: string): Promise<boolean> =>
+      clickReal(cdp, `Array.from(document.querySelectorAll(".okit-sketch-toolbar button")).find((b) => b.getAttribute("aria-label") === ${q(name)} && b.getBoundingClientRect().width > 0)`);
+    const strich = bogen([[0.2, 0.3], [0.35, 0.6], [0.55, 0.35], [0.75, 0.65]], 8);
+
+    await raeumeAuf();
+    const pfad = await oeffneNotiz(cdp, NOTIZ, "source");
+    if (pfad === null) throw new Error(`Die Notiz „${NOTIZ}“ fehlt im Staging-Vault (Fixture, --setup).`);
+
+    await bilanz.punkt(P_B1, async () => {
+      // Ohne Striche: Fenster auf, „Done“, nichts entsteht.
+      await cdp.evaluate(`app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
+      const box0 = await warteAufFenster(cdp);
+      if (!box0) { record(P_B1, false, "Das Skizzen-Fenster öffnete sich nicht"); return; }
+      const geklickt0 = await klickeKnopf("Done");
+      const zu0 = await warteBisZu(cdp);
+      const leer = { svg: await svgDateien(cdp), text: await lies() };
+      const ohneStrich = geklickt0 && zu0 && leer.svg.length === 0 && leer.text === ORIGINAL;
+      // Mit einem Strich: Datei und Link entstehen.
+      await oeffneNotiz(cdp, NOTIZ, "source");
+      await cdp.evaluate(`app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
+      const box = await warteAufFenster(cdp);
+      if (!box) { record(P_B1, false, "Das Skizzen-Fenster öffnete sich beim zweiten Mal nicht"); return; }
+      await zeichne(cdp, box, strich);
+      await klickeKnopf("Done");
+      await warteBisZu(cdp);
+      const danach = await pollUntil<{ svg: string[]; text: string }>(cdp, `
+        const svg = app.vault.getFiles().filter((f) => f.extension === "svg").map((f) => f.path);
+        const n = app.vault.getMarkdownFiles().find((x) => x.basename === ${q(NOTIZ)});
+        const text = n ? await app.vault.read(n) : "";
+        if (svg.length === 0 || !text.includes("![[")) return null;
+        return { svg, text };
+      `, 8000, 300);
+      let metadaten = false;
+      let verlinkt = false;
+      if (danach && danach.svg[0] !== undefined) {
+        const datei = danach.svg[0];
+        metadaten = (await cdp.evaluate<boolean>(`const f = app.vault.getAbstractFileByPath(${q(datei)}); const t = f ? await app.vault.read(f) : ""; return t.includes('<metadata id="drawpad">') && t.includes('"format":"drawpad/1"');`));
+        const name = datei.split("/").pop() ?? datei;
+        verlinkt = danach.text.includes(`![[${name}`) || danach.text.includes(`](${encodeURI(datei)})`) || danach.text.includes(datei);
+      }
+      record(P_B1, ohneStrich && danach !== null && metadaten && verlinkt,
+        `ohne Strich: Knopf=${geklickt0}, zu=${zu0}, Dateien=${leer.svg.length}, Notiz unverändert=${leer.text === ORIGINAL}; mit Strich: ${danach ? q(danach.svg) : "keine Datei"}, Metadaten=${metadaten}, Link=${verlinkt}`);
+    });
+
+    // --- C · Einbettung, Dateimenü, Befehl ------------------------------------------------
+    console.log("C · Einbettung, Dateimenü, Befehl");
+    await bilanz.punkt(P_C1, async () => {
+      await oeffneNotiz(cdp, NOTIZ, "preview");
+      const knopf = await pollUntil<{ w: number; h: number; label: string; tag: string }>(cdp, `
+        // Die Quelltext-Ansicht des Blatts trägt ihre eigenen Einbettungen (Widgets) und bleibt im DOM: der erste SICHTBARE Knopf zählt.
+        const b = Array.from(document.querySelectorAll(".internal-embed .okit-drawpad-embed-btn")).find((x) => x.getBoundingClientRect().width > 0);
+        if (!b) return null;
+        const r = b.getBoundingClientRect();
+        return { w: r.width, h: r.height, label: b.getAttribute("aria-label") ?? "", tag: b.tagName };
+      `, 12_000, 300);
+      if (!knopf) {
+        const diag = await cdp.evaluate<string>(`
+          const embeds = Array.from(document.querySelectorAll(".internal-embed")).map((e) => e.outerHTML.slice(0, 300));
+          const svg = app.vault.getFiles().find((f) => f.extension === "svg");
+          const head = svg ? (await app.vault.cachedRead(svg)).slice(0, 2048) : "";
+          return JSON.stringify({ embeds, svg: svg ? svg.path : null, metaIn2048: head.includes('<metadata id="drawpad">'), formatIn2048: head.includes('"format":"drawpad/1"'), mtime: svg ? svg.stat.mtime : null });
+        `);
+        record(P_C1, false, `Kein Knopf an der Einbettung gefunden (Lesesicht, 12 s): ${diag}`);
+        return;
+      }
+      record(P_C1, knopf.w >= 44 && knopf.h >= 44 && knopf.label.trim() !== "", `${knopf.tag} ${Math.round(knopf.w * 10) / 10} × ${Math.round(knopf.h * 10) / 10} px, aria-label=${q(knopf.label)}`);
+    });
+
+    await bilanz.punkt(P_C2, async () => {
+      const titel = await cdp.evaluate<string[]>(`
+        const f = app.vault.getFiles().find((x) => x.extension === "svg");
+        if (!f) return [];
+        const titles = [];
+        const item = { setTitle(t) { titles.push(t); return item; }, setIcon() { return item; }, onClick() { return item; }, setSection() { return item; }, setChecked() { return item; }, setDisabled() { return item; }, setIsLabel() { return item; } };
+        const menu = { addItem(cb) { cb(item); return menu; }, addSeparator() { return menu; }, setUseNativeMenu() { return menu; } };
+        app.workspace.trigger("file-menu", menu, f, "file-explorer");
+        return titles;
+      `);
+      record(P_C2, titel.some((t) => /continue in drawpad/i.test(t)), `Einträge: ${q(titel)} (Menü-Attrappe mit addItem; echtes Rechtsklick-Menü nicht gefahren)`);
+    });
+
+    await bilanz.punkt(P_C3, async () => {
+      await cdp.evaluate(`app.commands.executeCommandById("drawpad:continue-sketch"); return true;`);
+      const liste = await pollUntil<string[]>(cdp, `
+        const items = Array.from(document.querySelectorAll(".prompt .suggestion-item"));
+        if (items.length === 0) return null;
+        return items.map((i) => (i.textContent ?? "").trim());
+      `, 8000, 250);
+      await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+      await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+      await new Promise((r) => setTimeout(r, 400));
+      if (!liste) { record(P_C3, false, "Die Dateiwahl öffnete sich nicht"); return; }
+      record(P_C3, liste.length > 0 && liste.every((n) => /\.svg$/i.test(n)), `Einträge: ${q(liste)}`);
+    });
+
+    // B2 nach C: eine zweite Skizze, einen Strich, bis der Zwischenspeicher die Datei angelegt hat, dann Verwerfen.
+    await bilanz.punkt(P_B2, async () => {
+      const vorher = await svgDateien(cdp);
+      const textVorher = await lies();
+      await oeffneNotiz(cdp, NOTIZ, "source");
+      await cdp.evaluate(`app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
+      const box = await warteAufFenster(cdp);
+      if (!box) { record(P_B2, false, "Das Skizzen-Fenster öffnete sich nicht"); return; }
+      await zeichne(cdp, box, bogen([[0.25, 0.7], [0.5, 0.3], [0.8, 0.7]], 8));
+      const angelegt = await pollUntil<string[]>(cdp, `
+        const svg = app.vault.getFiles().filter((f) => f.extension === "svg").map((f) => f.path).sort();
+        return svg.length > ${vorher.length} ? svg : null;
+      `, 16_000, 500);
+      const textZwischen = await lies();
+      await klickeKnopf("Discard");
+      // Der Bestätigen-Knopf ist der letzte im Button-Container des Dialogs (Abbrechen links, Bestätigen rechts, UI-STANDARD §2); seine Klasse hängt von der Obsidian-Version ab.
+      const bestaetigen = `Array.from(document.querySelectorAll(".modal-container .modal-button-container")).pop()?.querySelector("button:last-child")`;
+      const dialog = await pollUntil<boolean>(cdp, `return Boolean(${bestaetigen});`, 5000, 200);
+      if (dialog) await clickReal(cdp, bestaetigen);
+      const zu = await warteBisZu(cdp);
+      await new Promise((r) => setTimeout(r, 800));
+      const nachher = await svgDateien(cdp);
+      const textNachher = await lies();
+      const dateiWeg = nachher.length === vorher.length && JSON.stringify(nachher) === JSON.stringify(vorher);
+      record(P_B2, angelegt !== null && Boolean(dialog) && zu && dateiWeg && textNachher === textVorher,
+        `Datei nach Zwischenspeichern: ${angelegt ? "da" : "nie angelegt"}, Link zwischendurch=${textZwischen !== textVorher}, Bestätigung=${Boolean(dialog)}, Fenster zu=${zu}, Dateien vorher/nachher=${q(vorher)}/${q(nachher)}, Notiz wie vorher=${textNachher === textVorher}`);
+    });
+
+    // --- D · Leiste und Einstellungen ------------------------------------------------------
+    console.log("D · Leiste und Einstellungen");
+    await bilanz.punkt(P_D1, async () => {
+      await oeffneNotiz(cdp, NOTIZ, "source");
+      await cdp.evaluate(`app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
+      const box = await warteAufFenster(cdp);
+      if (!box) { record(P_D1, false, "Das Skizzen-Fenster öffnete sich nicht"); return; }
+      const m = await cdp.evaluate<{ gesamt: number; verdeckt: string[]; ausserhalb: string[]; vw: number; vh: number }>(`
+        const knoepfe = Array.from(document.querySelectorAll(".okit-sketch-toolbar button")).filter((b) => b.getBoundingClientRect().width > 0);
+        const verdeckt = [], ausserhalb = [];
+        for (const b of knoepfe) {
+          const r = b.getBoundingClientRect();
+          const name = b.getAttribute("aria-label") ?? b.textContent ?? "?";
+          if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) { ausserhalb.push(name); continue; }
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          if (!hit || (hit !== b && !b.contains(hit))) verdeckt.push(name);
+        }
+        return { gesamt: knoepfe.length, verdeckt, ausserhalb, vw: innerWidth, vh: innerHeight };
+      `);
+      await klickeKnopf("Done");
+      await warteBisZu(cdp);
+      record(P_D1, m.gesamt >= 6 && m.verdeckt.length === 0 && m.ausserhalb.length === 0, `${m.gesamt} Knöpfe sichtbar bei ${m.vw} × ${m.vh}, verdeckt=${q(m.verdeckt)}, außerhalb=${q(m.ausserhalb)}`);
+    });
+
+    await bilanz.punkt(P_D2, async () => {
+      await cdp.evaluate(`app.setting.open(); await new Promise((r) => setTimeout(r, 500)); app.setting.openTabById(${q(PLUGIN_ID)}); await new Promise((r) => setTimeout(r, 1200)); return true;`);
+      const alsModal = await cdp.evaluate<boolean>(`return Boolean(document.querySelector(".modal.mod-settings"));`);
+      const fenster = alsModal ? cdp : await attachTo("settings", port, REPO_NAME);
+      if (!fenster) { record(P_D2, false, "Kein Einstellungen-Fenster gefunden"); return; }
+      try {
+        const zeilen = await fenster.evaluate<string[]>(`
+          const root = document.querySelector(".vertical-tab-content") ?? document;
+          return Array.from(root.querySelectorAll(".setting-item")).slice(0, 6).map((i) => (i.querySelector(".setting-item-name")?.textContent ?? "").trim());
+        `);
+        record(P_D2, zeilen.length > 4 && /^help$/i.test(zeilen[0] ?? ""), `erste Zeilen: ${q(zeilen)}`);
+      } finally {
+        if (!alsModal) { await fenster.evaluate("window.close(); return true;").catch(() => undefined); fenster.close(); }
+        await schliesseEinstellungen(cdp).catch(() => undefined);
+      }
+    });
+
+    await raeumeAuf();
+    await cdp.evaluate(`app.workspace.detachLeavesOfType("markdown"); return true;`).catch(() => undefined);
+    for (const p of PUNKTE) if (!bilanz.eintraege().some((e) => e.name === p)) unmeasured(p, "nicht erreicht");
   } finally {
     cdp.close();
   }

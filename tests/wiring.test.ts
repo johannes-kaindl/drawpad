@@ -1,5 +1,4 @@
 // Verdrahtung der Plugin-Hülle: die Klasse ruft die App, das Manifest trägt die vereinbarte Identität, und die styles.css ist die erzeugte Fassung der vendorten CSS-Konstanten. Die Fachtests laufen in obsidian-kit (`tests/apps/drawpad/`).
-// Läuft erst nach dem Kit-Merge und dem Vendoring (`src/vendor/kit-app/drawpad`); bis dahin ist `npm test` an dieser Datei rot, der Rest des Gates (Wächter, Lint der Skripte) läuft.
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { findVendoredCss, missingKitCss } from "./vendor/kit/kit-css";
