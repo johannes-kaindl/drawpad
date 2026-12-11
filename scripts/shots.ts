@@ -19,7 +19,7 @@ import { join, resolve } from "node:path";
 import { cwd } from "node:process";
 
 import { parseArgs, runDriver } from "../../tools/obsidian-cdp/bilanz.js";
-import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireVisible, schliesseEinstellungen, type Cdp } from "../../tools/obsidian-cdp/cdp.js";
+import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireUntil, requireVisible, schliesseEinstellungen, type Cdp } from "../../tools/obsidian-cdp/cdp.js";
 import { boxOf, capture, setWindowSize, writeShot, type Rect, type ShotOptions } from "../../tools/obsidian-cdp/shot.js";
 import { lehneLaunchAb } from "../../tools/obsidian-cdp/zweitinstanz.js";
 import { bogen, oeffneNotiz, svgDateien, warteAufFenster, warteBisZu, zeichne, type Box, type Spur } from "./sketch-input.js";
@@ -197,7 +197,7 @@ async function main(): Promise<void> {
       meldungen.push(await aufnahme(cdp, "phone-toolbar.png", { ...modal, height: Math.min(modal.height, box.y - modal.y + box.height * 0.46) }, opts, true));
       await klickeKnopf(cdp, "Discard");
       const bestaetigen = `Array.from(document.querySelectorAll(".modal-container .modal-button-container")).pop()?.querySelector("button:last-child")`;
-      await pollUntil<boolean>(cdp, `return Boolean(${bestaetigen});`, 5000, 200);
+      await requireUntil(cdp, `Boolean(${bestaetigen})`, "Kein Bestätigen-Knopf im Verwerfen-Dialog", 5000, 200);
       await clickReal(cdp, bestaetigen);
       await warteBisZu(cdp);
     }

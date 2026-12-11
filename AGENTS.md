@@ -2,11 +2,11 @@
 
 Orientierung für KI-Agenten (Claude Code, Codex, …) und Mitwirkende an diesem Repository. Workspace-weite Standards (comply-or-explain): siehe [`../../workspace/_docs/CONVENTIONS.md`](../../workspace/_docs/CONVENTIONS.md) (maintainer-lokal, nicht Teil dieses Repos — ignorieren, falls im Klon nicht vorhanden).
 
-**Stand 2026-12-11 (Welle 45, Linie drawpad):** Die App `drawpad` ist aus `obsidian-kit` 0.147.1 (`fb66f59f`) und code-kit 0.121.0 vendort, Gate und Store-Lint sind grün, der GUI-Smoke läuft gegen die echte App (Obsidian 1.15.1, 11 von 11 Punkten grün, C4 mit der Kit-Korrektur 0.147.1 behoben), die README-Bilder stehen. Version 0.1.0, noch kein Tag, kein GitHub-Remote: Release, `readme-spec.json`-Eintrag und Remote macht die Release-Linie. Das Design ist von Johannes freigegeben und liegt im Coding-Cockpit (`25_Coding/drawpad/`).
+**Stand 2026-12-11 (Welle 46):** Version 0.1.0 ist veröffentlicht (Tag `0.1.0`, Forgejo und GitHub), vendort sind `obsidian-kit` 0.147.1 und code-kit 0.121.0. Offen sind die Store-Einreichung und die zweite iPad-Messung (Tasks im Cockpit). Das Design ist von Johannes freigegeben und liegt im Coding-Cockpit (`25_Coding/drawpad/`).
 
 ## Project character
 
-**Projekt:** `drawpad` — Obsidian-Plugin (im Bau): freie Skizzen und kurze handschriftliche Notizen mit dem Stift (Apple Pencil am iPad), als SVG-Datei im Vault abgelegt. Die Zeichenfläche selbst ist ein Baustein im `obsidian-kit`; DrawPad ist ihr erster Wirt. Autor: Johannes Kaindl.
+**Projekt:** `drawpad` — Obsidian-Plugin: freie Skizzen und kurze handschriftliche Notizen mit dem Stift (Apple Pencil am iPad), als SVG-Datei im Vault abgelegt. Die Zeichenfläche selbst ist ein Baustein im `obsidian-kit`; DrawPad ist ihr erster Wirt. Autor: Johannes Kaindl.
 
 ## Architecture principles
 
@@ -37,13 +37,13 @@ sh tools/sync-kit.sh   # Kit-Vendoring über das Dach-Werkzeug (Konfiguration: t
 - Markdown-Dateien: ein Absatz je Zeile (Johannes' Regel seit 2026-09-19).
 - **Der Code liegt in obsidian-kit, nicht hier** (Entscheidung Johannes 2026-12-02: Plugins vendoren nur): App `src/apps/drawpad/` (`mountDrawpad(plugin)`, `DRAWPAD_CSS`, Texte DE und EN), vendort über `tools/kit-sync.json` nach `src/vendor/kit-app/drawpad/`. Hier bleiben `src/main.ts` (ruft `mountDrawpad`, die App hängt die Plugin-API v1 an `plugin.api`), Manifest, `styles.css` (`npm run styles` nach jedem Vendoring, `tests/wiring.test.ts` prüft), Doku, Fixture-Vault und GUI-Smoke. Eine Änderung am Verhalten braucht Kit-Branch, Kit-Tag und Neu-Vendoring; vendorte Dateien nie von Hand ändern. Vorlage ist `yijing-oracle` (Hülle) und `pseudonymizer` (App mit Plugin-API).
 - **Neu vendoren (Reihenfolge):** (1) `tools/kit-sync.json`: Refs auf die Tags heben. (2) `sh tools/sync-kit.sh`; meldet das Werkzeug eine „Hülle“, die Module in die Ziele eintragen, bis `--check` grün ist (Ziele: code-kit pure und web nach `src/vendor/kit`, obsidian-kit pure nach `src/vendor/kit`, obsidian nach `src/vendor/kit-obsidian`, die App samt `core/` und `obsidian/` nach `src/vendor/kit-app/drawpad`). (3) `npm run styles` (`SOURCES` braucht nur `DRAWPAD_CSS`, sie trägt die Kit-Blöcke schon). (4) `npm run gate`. (5) GUI-Smoke fahren, bei sichtbarer Änderung die Bilder neu aufnehmen (Skill `readme-shots`).
-- **Release-Infrastruktur:** Skripte laufen zentral im Dach (`../tools/release/`), `release.yml` und die Wächter sind byte-gleich zu `tools/release-template/` bzw. `_docs/templates/scripts/`. Vor dem ersten Release: Eintrag `obsidian-plugins/drawpad: obsidian-plugin` in `readme-spec.json` (Repo `_docs`), GitHub-Remote `johannes-kaindl/drawpad` anlegen (privat), `git remote add github …`. Die Bilder liegen in `docs/images/` (Vertrag dort, erzeugt von `scripts/shots.ts`).
+- **Release-Infrastruktur:** Skripte laufen zentral im Dach (`../tools/release/`), `release.yml` und die Wächter sind byte-gleich zu `tools/release-template/` bzw. `_docs/templates/scripts/`. Die Bilder liegen in `docs/images/` (Vertrag dort, erzeugt von `scripts/shots.ts`).
 - Der Ordner `src/vendor` bleibt im Lint (wie bei `yijing-oracle`): der Store scannt den GitHub-Stand samt Vendor-Code.
 
 ## Gotchas
 
 - **`messlauf.sh` nimmt `REPO` als Ordnername unter obsidian-plugins.** In einem Arbeitsbaum ist das dessen Ordner (`drawpad-w45-…`), der Staging-Vault heißt trotzdem `drawpad`: `REPO=<Ordner> VAULT=drawpad`. Mit `REPO=drawpad` baut das Skript den Hauptcheckout und meldet „Build rot“.
-- **Der GUI-Smoke zeichnet mit der Maus, nicht mit einem Stift.** Stift und Finger sind nicht gefahren, und das Dateimenü (C2) wird mit einer Menü-Attrappe ausgelöst. In der Quelltext-Ansicht eines Blatts bleiben dessen Einbettungen im DOM (Breite 0): Messungen nehmen den ersten sichtbaren Treffer.
+- **Stift und Finger im GUI-Smoke sind vom Browser-Protokoll erzeugt (E1, E2), nicht von einem Gerät.** Apple Pencil, Handballen, Scribble und die iPad-WebView misst nur ein Lauf am iPad. Das Dateimenü (C2) wird mit einer Menü-Attrappe ausgelöst. In der Quelltext-Ansicht eines Blatts bleiben dessen Einbettungen im DOM (Breite 0): Messungen nehmen den ersten sichtbaren Treffer.
 - **Der Stift-Knopf an der Einbettung braucht in der Lesesicht einen Inline-Block als Wirt.** Bis obsidian-kit 0.147.0 saß er dort unter dem Bild (`span.internal-embed` ist inline, `DRAWPAD_CSS` setzte nur `position: relative`); seit 0.147.1 ist der Wirt ein Inline-Block, Smoke-Punkt C4 misst Lesesicht und Live-Vorschau (Knopf 8 px unter der Bild-Oberkante, innerhalb des Bildes).
 - **Am iPad liefert der Apple Pencil nur einen schmalen Druckbereich, und der erste Punkt eines Strichs hat Druck 0.** Gemessen im Prototyp-Lauf vom 2026-11-28 (Druck 0 bis 0,24); die Normierung steht in der Spec, Abschnitt 4.2.
 

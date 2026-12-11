@@ -46,6 +46,37 @@ export async function zeichne(cdp: Cdp, box: Box, spur: Spur, schrittMs = 8): Pr
   await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: last.x, y: last.y, button: "left", buttons: 0, clickCount: 1 });
 }
 
+/** Zieht einen Strich als Stift: Zeigerereignisse mit `pointerType: "pen"`, der Druck steigt von 0,05 auf `spitze` und fällt wieder. Grenze: von CDP erzeugt, kein echtes Gerät. */
+export async function zeichneStift(cdp: Cdp, box: Box, spur: Spur, spitze = 0.6, schrittMs = 8): Promise<void> {
+  const p = spur.map(([u, v]) => ({ x: Math.round(box.x + u * box.width), y: Math.round(box.y + v * box.height) }));
+  const first = p[0];
+  const last = p[p.length - 1];
+  if (!first || !last) return;
+  const druck = (i: number): number => 0.05 + (spitze - 0.05) * Math.sin((Math.PI * i) / Math.max(1, p.length - 1));
+  const stift = { pointerType: "pen" as const };
+  await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: first.x, y: first.y, button: "left", buttons: 1, clickCount: 1, force: druck(0), ...stift });
+  for (const [i, q] of p.entries()) {
+    if (i === 0) continue;
+    await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: q.x, y: q.y, button: "left", buttons: 1, force: druck(i), ...stift });
+    await warte(schrittMs);
+  }
+  await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: last.x, y: last.y, button: "left", buttons: 0, clickCount: 1, force: 0, ...stift });
+}
+
+/** Zieht mit einem Finger (`Input.dispatchTouchEvent`, im Renderer Zeigerereignisse mit `pointerType: "touch"`). Grenze wie beim Stift: kein echtes Gerät, keine Handballen-Erkennung. */
+export async function wischeFinger(cdp: Cdp, box: Box, spur: Spur, schrittMs = 8): Promise<void> {
+  const p = spur.map(([u, v]) => ({ x: Math.round(box.x + u * box.width), y: Math.round(box.y + v * box.height) }));
+  const first = p[0];
+  if (!first) return;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: first.x, y: first.y, id: 1 }] });
+  for (const q of p.slice(1)) {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: q.x, y: q.y, id: 1 }] });
+    await warte(schrittMs);
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await warte(150);
+}
+
 /** Ein weicher Bogen durch die Stützpunkte (Catmull-Rom), damit die Spur wie Handschrift aussieht und nicht wie ein Linienzug. */
 export function bogen(stuetz: Spur, je = 10, zittern = 0): Spur {
   const out: Array<[number, number]> = [];

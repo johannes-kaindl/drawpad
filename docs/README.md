@@ -1,6 +1,6 @@
 # DrawPad — documentation
 
-The plugin is under construction and not published yet. Guides arrive with the first release.
+DrawPad saves sketches and handwritten notes as SVG files in your vault. It is not listed in the community plugin store yet.
 
 ## Getting started
 
@@ -16,4 +16,6 @@ The [README](../README.md) explains what DrawPad does and which input does what;
 - **The pen draws nothing on the iPad.** Scribble may take strokes before they reach Obsidian. Turn it off under Settings → Apple Pencil on the iPad and try again.
 - **A finger moves the sketch instead of drawing.** On a device where a pen was seen once, the finger pans. Change *Finger* in the plugin settings to *Finger always draws*.
 
-If none of this helps, open an issue on [git.jkaindl.de](https://git.jkaindl.de/jkaindl/drawpad/issues).
+## Getting help
+
+If none of this helps, [open an issue on GitHub](https://github.com/johannes-kaindl/drawpad/issues).

@@ -1,16 +1,18 @@
 /**
  * GUI-Smoke — fährt die Prüfpunkte aus docs/SMOKE.md gegen ein LAUFENDES Obsidian (CORE-TEST-02 b).
  *
- * STAND (Welle 45, Linie drawpad): alle zehn Punkte sind gegen die echte App geschrieben. Gezeichnet wird mit echten Zeigerereignissen
- * (`Input.dispatchMouseEvent`, siehe `scripts/sketch-input.ts`), die Anker stammen aus den vendorten Quellen (`okit-sketch-*`, `okit-drawpad-embed-btn`).
- * Grenze: das Dateimenü (C2) wird mit einer Menü-Attrappe ausgelöst, nicht mit einem Rechtsklick; Stift und Finger (nur Maus) sind nicht gefahren.
+ * STAND (Welle 46): dreizehn Punkte gegen die echte App. Gezeichnet wird mit echten Zeigerereignissen
+ * (`Input.dispatchMouseEvent` für Maus und Stift, `Input.dispatchTouchEvent` für den Finger, siehe `scripts/sketch-input.ts`), die Anker stammen aus den vendorten Quellen (`okit-sketch-*`, `okit-drawpad-embed-btn`).
+ * Grenze: das Dateimenü (C2) wird mit einer Menü-Attrappe ausgelöst, nicht mit einem Rechtsklick; Stift und Finger sind von CDP erzeugt, nicht von einem Gerät:
+ * Apple Pencil, Handballen, Scribble und die WebView des iPads bleiben ungemessen.
  *
  * Soll-Liste (Spec § 4.4, § 5, § 6):
  *   A1 Plugin aktiv · A2 API `version: 1` und `requestSketch` · A3 Befehle „Neue Skizze“, „Skizze weiterzeichnen …“, „Ausgewählte Skizze weiterzeichnen“
  *   B1 Neue Skizze legt Datei UND Link an (erst beim ersten Speichern; ohne Striche nichts) · B2 Verwerfen entfernt Datei und Link
  *   C1 Weiterzeichnen-Knopf an der Einbettung, mindestens 44 px, mit `aria-label` · C2 Dateimenü „In DrawPad weiterzeichnen“ · C3 Befehl „Skizze weiterzeichnen …“
  *   C4 Der Knopf sitzt innerhalb der Einbettung (Spec § 4.4: oben rechts im Bild), in Lesesicht UND Live-Vorschau
- *   D1 Verdeckungsprobe der Leiste (`elementFromPoint` je Knopf) · D2 Einstellungen: Hilfe-Zeile zuerst
+ *   E1 Stift (`pointerType: pen`) zeichnet, der Druck landet in der Datei, das Gerät merkt sich den Stift · E2 der Finger zeichnet vor dem ersten Stift, danach verschiebt er nur
+ *   D1 Verdeckungsprobe der Leiste (`messeErreichbarkeit` der Brücke) · D2 Einstellungen: Hilfe-Zeile zuerst
  *
  * ## Zweitinstanz (eigenes Profil, eigener Port — NICHT die reguläre Instanz 9222 anfassen; `--port` ist Pflicht)
  *
@@ -38,8 +40,9 @@ import { cwd } from "node:process";
 import { createBilanz, parseArgs, runDriver } from "../../tools/obsidian-cdp/bilanz.js";
 import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireVisible, schliesseEinstellungen } from "../../tools/obsidian-cdp/cdp.js";
 import { buildVault, requireEigenerBuild, stagingVaultDir } from "../../tools/obsidian-cdp/vault.js";
+import { messeErreichbarkeit } from "../../tools/obsidian-cdp/pflichtpunkte.js";
 import { lehneLaunchAb } from "../../tools/obsidian-cdp/zweitinstanz.js";
-import { bogen, oeffneNotiz, svgDateien, warteAufFenster, warteBisZu, zeichne } from "./sketch-input.js";
+import { bogen, oeffneNotiz, svgDateien, warteAufFenster, warteBisZu, wischeFinger, zeichne, zeichneStift } from "./sketch-input.js";
 
 const REPO_NAME = "drawpad";
 const PLUGIN_ID = "drawpad";
@@ -56,12 +59,14 @@ const PUNKTE = [
   "C1 Weiterzeichnen-Knopf an der Einbettung mindestens 44 px mit aria-label",
   "C2 Dateimenü In DrawPad weiterzeichnen",
   "C3 Befehl Skizze weiterzeichnen … öffnet die Dateiwahl",
-  "D1 Leiste im Vollbild-Fenster erreichbar (elementFromPoint)",
+  "D1 Leiste im Vollbild-Fenster erreichbar",
   "D2 Einstellungen: Hilfe-Zeile zuerst",
   "C4 Knopf liegt im Bild der Einbettung (Lesesicht und Live-Vorschau)",
+  "E1 Stift zeichnet mit Druck (CDP, kein Gerät)",
+  "E2 Finger zeichnet vor dem ersten Stift, danach verschiebt er (CDP, kein Gerät)",
 ] as const;
 
-const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4] = PUNKTE;
+const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4, P_E1, P_E2] = PUNKTE;
 
 const bilanz = createBilanz({ punkte: PUNKTE });
 const { record, unmeasured } = bilanz;
@@ -263,20 +268,70 @@ async function main(): Promise<void> {
         const svg = app.vault.getFiles().filter((f) => f.extension === "svg").map((f) => f.path).sort();
         return svg.length > ${vorher.length} ? svg : null;
       `, 16_000, 500);
-      const textZwischen = await lies();
+      // Der Link steht erst im Editor, die Datei folgt mit Obsidians Speicher-Verzögerung: ohne das Warten bliebe der Punkt auch dann grün, wenn Verwerfen den Link stehen lässt (Gegenprobe 2026-12-11).
+      const linkDa = await pollUntil<boolean>(cdp, `
+        const n = app.vault.getMarkdownFiles().find((x) => x.basename === ${q(NOTIZ)});
+        return n && (await app.vault.read(n)) !== ${q(textVorher)} ? true : null;
+      `, 8000, 300);
       await klickeKnopf("Discard");
       // Der Bestätigen-Knopf ist der letzte im Button-Container des Dialogs (Abbrechen links, Bestätigen rechts, UI-STANDARD §2); seine Klasse hängt von der Obsidian-Version ab.
       const bestaetigen = `Array.from(document.querySelectorAll(".modal-container .modal-button-container")).pop()?.querySelector("button:last-child")`;
       const dialog = await pollUntil<boolean>(cdp, `return Boolean(${bestaetigen});`, 5000, 200);
       if (dialog) await clickReal(cdp, bestaetigen);
       const zu = await warteBisZu(cdp);
-      await new Promise((r) => setTimeout(r, 800));
+      await new Promise((r) => setTimeout(r, 3500));
       const nachher = await svgDateien(cdp);
       const textNachher = await lies();
       const dateiWeg = nachher.length === vorher.length && JSON.stringify(nachher) === JSON.stringify(vorher);
-      record(P_B2, angelegt !== null && Boolean(dialog) && zu && dateiWeg && textNachher === textVorher,
-        `Datei nach Zwischenspeichern: ${angelegt ? "da" : "nie angelegt"}, Link zwischendurch=${textZwischen !== textVorher}, Bestätigung=${Boolean(dialog)}, Fenster zu=${zu}, Dateien vorher/nachher=${q(vorher)}/${q(nachher)}, Notiz wie vorher=${textNachher === textVorher}`);
+      record(P_B2, angelegt !== null && Boolean(linkDa) && Boolean(dialog) && zu && dateiWeg && textNachher === textVorher,
+        `Datei nach Zwischenspeichern: ${angelegt ? "da" : "nie angelegt"}, Link zwischendurch=${Boolean(linkDa)}, Bestätigung=${Boolean(dialog)}, Fenster zu=${zu}, Dateien vorher/nachher=${q(vorher)}/${q(nachher)}, Notiz wie vorher=${textNachher === textVorher}`);
     });
+
+    // --- E · Stift und Finger ---------------------------------------------------------------
+    // Ein Fenster, drei Gesten: Finger (noch kein Stift gesehen: zeichnet), Stift (zeichnet, Gerät merkt ihn sich), Finger (verschiebt). Gelesen wird die gespeicherte Datei.
+    console.log("E · Stift und Finger");
+    const vergissStift = (): Promise<boolean> => cdp.evaluate<boolean>(`app.saveLocalStorage("drawpad-pen-seen", null); app.saveLocalStorage("drawpad-finger", null); return true;`);
+    const flaeche = (): Promise<string> => cdp.evaluate<string>(`return Array.from(document.querySelectorAll(".okit-sketch-modal canvas")).map((c) => c.toDataURL()).join("|");`);
+    try {
+      await raeumeAuf();
+      await vergissStift();
+      await oeffneNotiz(cdp, NOTIZ, "source");
+      await cdp.evaluate(`app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
+      const box = await warteAufFenster(cdp);
+      if (!box) throw new Error("Das Skizzen-Fenster öffnete sich nicht");
+      await wischeFinger(cdp, box, bogen([[0.15, 0.2], [0.3, 0.35], [0.45, 0.2]], 8));
+      await zeichneStift(cdp, box, bogen([[0.2, 0.6], [0.4, 0.75], [0.6, 0.6], [0.75, 0.75]], 8));
+      await new Promise((r) => setTimeout(r, 400));
+      const stiftGemerkt = await cdp.evaluate<string>(`return JSON.stringify(app.loadLocalStorage("drawpad-pen-seen"));`);
+      const vorWisch = await flaeche();
+      await wischeFinger(cdp, box, bogen([[0.8, 0.2], [0.65, 0.35], [0.5, 0.45]], 8));
+      await new Promise((r) => setTimeout(r, 400));
+      const verschoben = (await flaeche()) !== vorWisch;
+      await klickeKnopf("Done");
+      await warteBisZu(cdp);
+      const striche = await pollUntil<number[][][]>(cdp, `
+        const f = app.vault.getFiles().find((x) => x.extension === "svg");
+        if (!f) return null;
+        const m = (await app.vault.read(f)).match(/<metadata id="drawpad">([\\s\\S]*?)<\\/metadata>/);
+        return m ? JSON.parse(m[1]).strokes.map((s) => s.points) : null;
+      `, 8000, 300);
+      if (!striche) {
+        record(P_E1, false, "Keine gespeicherte Skizze mit Metadaten");
+        record(P_E2, false, "Keine gespeicherte Skizze mit Metadaten");
+      } else {
+        const druecke = (striche[1] ?? []).map((p) => p[2] ?? 0);
+        const spanne = druecke.length > 0 ? Math.max(...druecke) - Math.min(...druecke) : 0;
+        record(P_E1, striche.length >= 2 && spanne > 0.1 && stiftGemerkt !== "null" && stiftGemerkt !== "false",
+          `Stift-Strich ${druecke.length} Punkte, Druckspanne ${spanne.toFixed(2)}, pen-seen=${stiftGemerkt}`);
+        record(P_E2, striche.length === 2 && (striche[0]?.length ?? 0) > 3 && verschoben,
+          `Striche in der Datei: ${striche.length} (erwartet 2: Finger vor dem Stift, Stift; der Finger danach keiner), erster ${striche[0]?.length ?? 0} Punkte, Fläche verschoben=${verschoben}`);
+      }
+    } catch (e) {
+      for (const p of [P_E1, P_E2]) if (!bilanz.eintraege().some((x) => x.name === p)) record(p, false, e instanceof Error ? e.message : String(e));
+    } finally {
+      await vergissStift();
+      await raeumeAuf();
+    }
 
     // --- D · Leiste und Einstellungen ------------------------------------------------------
     console.log("D · Leiste und Einstellungen");
@@ -285,21 +340,14 @@ async function main(): Promise<void> {
       await cdp.evaluate(`app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
       const box = await warteAufFenster(cdp);
       if (!box) { record(P_D1, false, "Das Skizzen-Fenster öffnete sich nicht"); return; }
-      const m = await cdp.evaluate<{ gesamt: number; verdeckt: string[]; ausserhalb: string[]; vw: number; vh: number }>(`
-        const knoepfe = Array.from(document.querySelectorAll(".okit-sketch-toolbar button")).filter((b) => b.getBoundingClientRect().width > 0);
-        const verdeckt = [], ausserhalb = [];
-        for (const b of knoepfe) {
-          const r = b.getBoundingClientRect();
-          const name = b.getAttribute("aria-label") ?? b.textContent ?? "?";
-          if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) { ausserhalb.push(name); continue; }
-          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-          if (!hit || (hit !== b && !b.contains(hit))) verdeckt.push(name);
-        }
-        return { gesamt: knoepfe.length, verdeckt, ausserhalb, vw: innerWidth, vh: innerHeight };
-      `);
+      // Die Menü-Knöpfe der schmalen Leiste stehen im breiten Fenster ohne Fläche im DOM; sie gehören nicht zur Messung.
+      const knoepfe = ".okit-sketch-toolbar button:not(.okit-sketch-compact-only)";
+      const urteil = await messeErreichbarkeit(cdp, { selektoren: [knoepfe], erforderlich: [knoepfe], scrollen: false, ohneUeberlauf: "Vollbild-Fenster, die Leiste rollt nicht" });
       await klickeKnopf("Done");
       await warteBisZu(cdp);
-      record(P_D1, m.gesamt >= 6 && m.verdeckt.length === 0 && m.ausserhalb.length === 0, `${m.gesamt} Knöpfe sichtbar bei ${m.vw} × ${m.vh}, verdeckt=${q(m.verdeckt)}, außerhalb=${q(m.ausserhalb)}`);
+      const geprueft = urteil.messung?.geprueft ?? 0;
+      if (urteil.urteil === "nichts-gemessen") unmeasured(P_D1, urteil.detail);
+      else record(P_D1, urteil.urteil === "gruen" && geprueft >= 6, urteil.detail);
     });
 
     await bilanz.punkt(P_D2, async () => {
