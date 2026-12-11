@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-12-11
+
 ### Added
 
 - First version of DrawPad: sketches and short handwritten notes with a pen, a finger or the mouse, saved as one SVG file per sketch in your vault. The raw points of every stroke are stored inside the SVG, so a sketch can be continued later; the picture shows ink on paper in the light and in the dark theme.
