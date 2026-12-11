@@ -6,4 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- Plugin shell for DrawPad: manifest, build, lint and test gate, release infrastructure and the GUI smoke driver. The drawing surface, the sketch files and the plugin API v1 (`requestSketch`) come from the `drawpad` app of obsidian-kit and are vendored with `tools/kit-sync`; the first release follows the kit merge.
+- First version of DrawPad: sketches and short handwritten notes with a pen, a finger or the mouse, saved as one SVG file per sketch in your vault. The raw points of every stroke are stored inside the SVG, so a sketch can be continued later; the picture shows ink on paper in the light and in the dark theme.
+- Commands "New sketch", "Continue sketch…" and "Continue selected sketch", a ribbon icon, an entry in the editor menu and "Continue in DrawPad" in the file menu of a sketch.
+- A pen button on every embedded sketch (reading view and live preview) continues it; the button is at least 44 px and has an accessible name.
+- Full-screen drawing window with pen, eraser, three colours, three line widths, undo, redo, pan and zoom; a compact toolbar on narrow screens; "Discard" removes the file and the link again.
+- A sketch that was not written by DrawPad, or was changed since, is never overwritten; it can be used as a template for a new sketch.
+- Settings for the feel of the pen: stroke width, smoothing, pressure influence, pressure curve, minimum point distance, predicted and coalesced points, low-latency drawing, paper on or off, how a finger behaves (per device) and an optional pressure measurement (off by default).
+- Plugin API v1 (`app.plugins.plugins.drawpad.api`, `requestSketch`) so other plugins can ask for a sketch; they keep working without DrawPad.
