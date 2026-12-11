@@ -2,7 +2,7 @@
 
 Orientierung für KI-Agenten (Claude Code, Codex, …) und Mitwirkende an diesem Repository. Workspace-weite Standards (comply-or-explain): siehe [`../../workspace/_docs/CONVENTIONS.md`](../../workspace/_docs/CONVENTIONS.md) (maintainer-lokal, nicht Teil dieses Repos — ignorieren, falls im Klon nicht vorhanden).
 
-**Stand 2026-12-11 (Welle 45, Linie drawpad):** Die App `drawpad` ist aus `obsidian-kit` 0.147.0 (`867b86dc`) und code-kit 0.121.0 vendort, Gate und Store-Lint sind grün, der GUI-Smoke läuft gegen die echte App (Obsidian 1.15.1, 10 von 11 Punkten grün; rot ist C4, ein Befund im Kit: In der Lesesicht sitzt der Stift-Knopf unter dem Bild, `docs/images/README.md` § Befund), die README-Bilder stehen. Version 0.1.0, noch kein Tag, kein GitHub-Remote: Release, `readme-spec.json`-Eintrag und Remote macht die Release-Linie. Das Design ist von Johannes freigegeben und liegt im Coding-Cockpit (`25_Coding/drawpad/`).
+**Stand 2026-12-11 (Welle 45, Linie drawpad):** Die App `drawpad` ist aus `obsidian-kit` 0.147.1 (`fb66f59f`) und code-kit 0.121.0 vendort, Gate und Store-Lint sind grün, der GUI-Smoke läuft gegen die echte App (Obsidian 1.15.1, 11 von 11 Punkten grün, C4 mit der Kit-Korrektur 0.147.1 behoben), die README-Bilder stehen. Version 0.1.0, noch kein Tag, kein GitHub-Remote: Release, `readme-spec.json`-Eintrag und Remote macht die Release-Linie. Das Design ist von Johannes freigegeben und liegt im Coding-Cockpit (`25_Coding/drawpad/`).
 
 ## Project character
 
@@ -44,7 +44,7 @@ sh tools/sync-kit.sh   # Kit-Vendoring über das Dach-Werkzeug (Konfiguration: t
 
 - **`messlauf.sh` nimmt `REPO` als Ordnername unter obsidian-plugins.** In einem Arbeitsbaum ist das dessen Ordner (`drawpad-w45-…`), der Staging-Vault heißt trotzdem `drawpad`: `REPO=<Ordner> VAULT=drawpad`. Mit `REPO=drawpad` baut das Skript den Hauptcheckout und meldet „Build rot“.
 - **Der GUI-Smoke zeichnet mit der Maus, nicht mit einem Stift.** Stift und Finger sind nicht gefahren, und das Dateimenü (C2) wird mit einer Menü-Attrappe ausgelöst. In der Quelltext-Ansicht eines Blatts bleiben dessen Einbettungen im DOM (Breite 0): Messungen nehmen den ersten sichtbaren Treffer.
-- **Der Stift-Knopf an der Einbettung sitzt in der Lesesicht unter dem Bild** (Smoke-Punkt C4 rot, Kit-Befund): `span.internal-embed` ist inline, `DRAWPAD_CSS` setzt nur `position: relative`. Die Korrektur gehört ins Kit (`display: inline-block` am Wirt), danach Kit-Tag und Neu-Vendoring.
+- **Der Stift-Knopf an der Einbettung braucht in der Lesesicht einen Inline-Block als Wirt.** Bis obsidian-kit 0.147.0 saß er dort unter dem Bild (`span.internal-embed` ist inline, `DRAWPAD_CSS` setzte nur `position: relative`); seit 0.147.1 ist der Wirt ein Inline-Block, Smoke-Punkt C4 misst Lesesicht und Live-Vorschau (Knopf 8 px unter der Bild-Oberkante, innerhalb des Bildes).
 - **Am iPad liefert der Apple Pencil nur einen schmalen Druckbereich, und der erste Punkt eines Strichs hat Druck 0.** Gemessen im Prototyp-Lauf vom 2026-11-28 (Druck 0 bis 0,24); die Normierung steht in der Spec, Abschnitt 4.2.
 
 ## Context index

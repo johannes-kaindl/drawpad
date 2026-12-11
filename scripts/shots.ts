@@ -170,16 +170,16 @@ async function main(): Promise<void> {
       }
       await schliesseFenster(cdp);
       if (soll("embed.png")) {
-        // Live-Vorschau: die Einbettung ist dort ein Block-Element, in dem der Knopf oben rechts im Bild sitzt. In der Lesesicht liegt er unter dem Bild (Befund, docs/images/README.md).
+        // Lesesicht: die Einbettung ist dort ein Inline-Kasten (`span.internal-embed`); der Knopf sitzt seit obsidian-kit 0.147.1 oben rechts im Bild.
         await setWindowSize(cdp, 1000, 760);
-        await oeffneNotiz(cdp, NOTIZ, "source");
+        await oeffneNotiz(cdp, NOTIZ, "preview");
         const da = await pollUntil<boolean>(cdp, `return Array.from(document.querySelectorAll(".internal-embed .okit-drawpad-embed-btn")).some((b) => b.getBoundingClientRect().width > 0);`, 12_000, 300);
-        if (!da) throw new Error("Kein sichtbarer Knopf an der Einbettung in der Live-Vorschau");
+        if (!da) throw new Error("Kein sichtbarer Knopf an der Einbettung in der Lesesicht");
         await cdp.evaluate(`const img = Array.from(document.querySelectorAll(".workspace-leaf.mod-active .internal-embed img")).find((i) => i.getBoundingClientRect().width > 0); if (img && !img.complete) await new Promise((r) => img.addEventListener("load", r, { once: true })); return true;`);
         await warte(600);
-        const view = await boxOf(cdp, ".workspace-leaf.mod-active .cm-scroller", 0);
+        const view = await boxOf(cdp, ".workspace-leaf.mod-active .markdown-reading-view", 0);
         const unten = await cdp.evaluate<number>(`const e = Array.from(document.querySelectorAll(".workspace-leaf.mod-active .internal-embed")).find((x) => x.getBoundingClientRect().width > 0); return e ? e.getBoundingClientRect().bottom : 0;`);
-        if (!view || unten === 0) throw new Error("Keine Live-Vorschau gefunden");
+        if (!view || unten === 0) throw new Error("Keine Lesesicht gefunden");
         meldungen.push(await aufnahme(cdp, "embed.png", { ...view, height: Math.min(view.height, unten - view.y + 28) }, opts));
       }
     }
