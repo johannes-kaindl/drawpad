@@ -6,7 +6,7 @@
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.15.1%2B%20%C2%B7%20Desktop%20%26%20Mobil-7c3aed)
 
-<p align="center"><img src="docs/images/hero.png" alt="Eine Skizze mit Haus, Hügeln, Baum und Sonne im DrawPad-Fenster; die Leiste darüber bietet Stift, Radierer, drei Farben, drei Strichbreiten, Rückgängig, Wiederholen, Fertig und Verwerfen" width="820"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/hero.png" alt="Eine Skizze mit Haus, Hügeln, Baum und Sonne im DrawPad-Fenster; die Leiste darüber bietet Stift, Radierer, drei Farben, drei Strichbreiten, Rückgängig, Wiederholen, Fertig und Verwerfen" width="820"></p>
 
 DrawPad ist für das iPad mit dem Apple Pencil gemacht und funktioniert genauso mit Grafiktablett, Maus oder Finger. Eine Skizze ist eine gewöhnliche SVG-Datei in deinem Vault. Sie steht in einer Notiz als normales Bild, jedes Plugin und jeder Browser liest sie, und Obsidian Sync überträgt sie in der Grundeinstellung. Nichts verlässt dein Gerät: Das Plugin stellt keine Netzwerkanfragen.
 
@@ -16,15 +16,15 @@ Das Plugin ist im Bau und noch nicht veröffentlicht; die erste Veröffentlichun
 
 Eine Skizze steht in einer Notiz als normales Bild, mit einem Stift-Knopf an der Ecke, der sie wieder öffnet.
 
-<img src="docs/images/embed.png" alt="Eine Notiz mit kurzem Text und einer eingebetteten Skizze von Haus, Hügeln, Baum und Sonne; ein Stift-Knopf sitzt oben rechts im Bild" width="820">
+<img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/embed.png" alt="Eine Notiz mit kurzem Text und einer eingebetteten Skizze von Haus, Hügeln, Baum und Sonne; ein Stift-Knopf sitzt oben rechts im Bild" width="820">
 
 Am Telefon schrumpft die Leiste auf Symbolknöpfe, Farbe und Strichbreite sind je ein Knopf. Ein Klick auf die Vorschau öffnet das ganze Bild.
 
-<a href="docs/images/phone-toolbar.png"><img src="docs/images/thumbs/phone-toolbar.png" alt="Die kompakte Leiste in einem schmalen Fenster: Stift und Radierer als Symbole, Farbe und Strichbreite als je ein Knopf, Rückgängig und Wiederholen als Symbole, dann Fertig und Verwerfen, darunter ein gezeichneter Strich" width="380"></a>
+<a href="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/phone-toolbar.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/thumbs/phone-toolbar.png" alt="Die kompakte Leiste in einem schmalen Fenster: Stift und Radierer als Symbole, Farbe und Strichbreite als je ein Knopf, Rückgängig und Wiederholen als Symbole, dann Fertig und Verwerfen, darunter ein gezeichneter Strich" width="380"></a>
 
 Der Einstellungs-Tab, ganz. Ein Klick auf die Vorschau öffnet das ganze Bild.
 
-<a href="docs/images/settings.png"><img src="docs/images/thumbs/settings.png" alt="Der Einstellungs-Tab von DrawPad von der Hilfe-Zeile bis zum Bereich Messung: Regler für den Stift, Schalter für die Eingabe, Papier, Finger-Einstellung, Startwerte wiederherstellen und die Option, Druckproben aufzuzeichnen" width="380"></a>
+<a href="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/thumbs/settings.png" alt="Der Einstellungs-Tab von DrawPad von der Hilfe-Zeile bis zum Bereich Messung: Regler für den Stift, Schalter für die Eingabe, Papier, Finger-Einstellung, Startwerte wiederherstellen und die Option, Druckproben aufzuzeichnen" width="380"></a>
 
 ## Features
 
