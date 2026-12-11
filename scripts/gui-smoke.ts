@@ -9,6 +9,7 @@
  *   A1 Plugin aktiv · A2 API `version: 1` und `requestSketch` · A3 Befehle „Neue Skizze“, „Skizze weiterzeichnen …“, „Ausgewählte Skizze weiterzeichnen“
  *   B1 Neue Skizze legt Datei UND Link an (erst beim ersten Speichern; ohne Striche nichts) · B2 Verwerfen entfernt Datei und Link
  *   C1 Weiterzeichnen-Knopf an der Einbettung, mindestens 44 px, mit `aria-label` · C2 Dateimenü „In DrawPad weiterzeichnen“ · C3 Befehl „Skizze weiterzeichnen …“
+ *   C4 Der Knopf sitzt innerhalb der Einbettung (Spec § 4.4: oben rechts im Bild), in Lesesicht UND Live-Vorschau
  *   D1 Verdeckungsprobe der Leiste (`elementFromPoint` je Knopf) · D2 Einstellungen: Hilfe-Zeile zuerst
  *
  * ## Zweitinstanz (eigenes Profil, eigener Port — NICHT die reguläre Instanz 9222 anfassen; `--port` ist Pflicht)
@@ -57,9 +58,10 @@ const PUNKTE = [
   "C3 Befehl Skizze weiterzeichnen … öffnet die Dateiwahl",
   "D1 Leiste im Vollbild-Fenster erreichbar (elementFromPoint)",
   "D2 Einstellungen: Hilfe-Zeile zuerst",
+  "C4 Knopf liegt im Bild der Einbettung (Lesesicht und Live-Vorschau)",
 ] as const;
 
-const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2] = PUNKTE;
+const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4] = PUNKTE;
 
 const bilanz = createBilanz({ punkte: PUNKTE });
 const { record, unmeasured } = bilanz;
@@ -227,6 +229,25 @@ async function main(): Promise<void> {
       await new Promise((r) => setTimeout(r, 400));
       if (!liste) { record(P_C3, false, "Die Dateiwahl öffnete sich nicht"); return; }
       record(P_C3, liste.length > 0 && liste.every((n) => /\.svg$/i.test(n)), `Einträge: ${q(liste)}`);
+    });
+
+    await bilanz.punkt(P_C4, async () => {
+      const messe = `
+        const e = Array.from(document.querySelectorAll(".internal-embed")).find((x) => x.querySelector(".okit-drawpad-embed-btn") && x.getBoundingClientRect().width > 0);
+        if (!e) return null;
+        const b = e.querySelector(".okit-drawpad-embed-btn").getBoundingClientRect();
+        const r = e.getBoundingClientRect();
+        const img = e.querySelector("img");
+        const ir = img ? img.getBoundingClientRect() : r;
+        const in_ = (o, i) => b.top >= o.top - 1 && b.bottom <= o.bottom + 1 && b.left >= o.left - 1 && b.right <= o.right + 1;
+        return { tag: e.tagName, ueberDemBild: in_(ir, b), imEmbed: in_(r, b), btnTop: Math.round(b.top - ir.top), btnBottomUeberBild: Math.round(b.bottom - ir.bottom) };
+      `;
+      await oeffneNotiz(cdp, NOTIZ, "preview");
+      const lese = await pollUntil<{ tag: string; ueberDemBild: boolean; imEmbed: boolean; btnTop: number; btnBottomUeberBild: number }>(cdp, messe, 8000, 300);
+      await oeffneNotiz(cdp, NOTIZ, "source");
+      const live = await pollUntil<{ tag: string; ueberDemBild: boolean; imEmbed: boolean; btnTop: number; btnBottomUeberBild: number }>(cdp, messe, 8000, 300);
+      if (!lese || !live) { record(P_C4, false, `Kein sichtbarer Knopf: Lesesicht=${q(lese)}, Live-Vorschau=${q(live)}`); return; }
+      record(P_C4, lese.ueberDemBild && live.ueberDemBild, `Lesesicht ${lese.tag}: im Bild=${lese.ueberDemBild} (Knopf-Oberkante ${lese.btnTop} px unter der Bild-Oberkante, Unterkante ${lese.btnBottomUeberBild} px unter der Bild-Unterkante); Live-Vorschau ${live.tag}: im Bild=${live.ueberDemBild} (${live.btnTop} / ${live.btnBottomUeberBild} px)`);
     });
 
     // B2 nach C: eine zweite Skizze, einen Strich, bis der Zwischenspeicher die Datei angelegt hat, dann Verwerfen.
