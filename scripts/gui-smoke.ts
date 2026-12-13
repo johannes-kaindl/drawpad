@@ -34,6 +34,7 @@
  * Bilanz: `createBilanz` mit Soll-Liste `PUNKTE` als Nenner (CORE-TEST-19). Exit 1 bei Rot ODER „nichts gemessen“, Exit 2 bei Abbruch.
  * Typen: `tsconfig.scripts.json` (im `gate` über `npm run typecheck:scripts`).
  */
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cwd } from "node:process";
 
@@ -41,6 +42,7 @@ import { createBilanz, parseArgs, runDriver } from "../../tools/obsidian-cdp/bil
 import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireVisible, schliesseEinstellungen } from "../../tools/obsidian-cdp/cdp.js";
 import { buildVault, requireEigenerBuild, stagingVaultDir } from "../../tools/obsidian-cdp/vault.js";
 import { messeErreichbarkeit } from "../../tools/obsidian-cdp/pflichtpunkte.js";
+import { capture } from "../../tools/obsidian-cdp/shot.js";
 import { lehneLaunchAb } from "../../tools/obsidian-cdp/zweitinstanz.js";
 import { bogen, oeffneNotiz, svgDateien, warteAufFenster, warteBisZu, wischeFinger, zeichne, zeichneStift } from "./sketch-input.js";
 
@@ -64,9 +66,10 @@ const PUNKTE = [
   "C4 Knopf liegt im Bild der Einbettung (Lesesicht und Live-Vorschau)",
   "E1 Stift zeichnet mit Druck (CDP, kein Gerät)",
   "E2 Finger zeichnet vor dem ersten Stift, danach verschiebt er (CDP, kein Gerät)",
+  "D3 Einstellungen: Mindestabstand ist ein Zahlenfeld, ein Wert außerhalb der Grenzen ändert nichts",
 ] as const;
 
-const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4, P_E1, P_E2] = PUNKTE;
+const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4, P_E1, P_E2, P_D3] = PUNKTE;
 
 const bilanz = createBilanz({ punkte: PUNKTE });
 const { record, unmeasured } = bilanz;
@@ -362,6 +365,43 @@ async function main(): Promise<void> {
         `);
         record(P_D2, zeilen.length > 4 && /^help$/i.test(zeilen[0] ?? ""), `erste Zeilen: ${q(zeilen)}`);
       } finally {
+        if (!alsModal) { await fenster.evaluate("window.close(); return true;").catch(() => undefined); fenster.close(); }
+        await schliesseEinstellungen(cdp).catch(() => undefined);
+      }
+    });
+
+    await bilanz.punkt(P_D3, async () => {
+      await cdp.evaluate(`app.setting.open(); await new Promise((r) => setTimeout(r, 500)); app.setting.openTabById(${q(PLUGIN_ID)}); await new Promise((r) => setTimeout(r, 1200)); return true;`);
+      const alsModal = await cdp.evaluate<boolean>(`return Boolean(document.querySelector(".modal.mod-settings"));`);
+      const fenster = alsModal ? cdp : await attachTo("settings", port, REPO_NAME);
+      if (!fenster) { record(P_D3, false, "Kein Einstellungen-Fenster gefunden"); return; }
+      const gespeichert = (): Promise<number> => cdp.evaluate<number>(`return (await app.plugins.plugins[${q(PLUGIN_ID)}].loadData() ?? {}).minDistance ?? 0.5;`);
+      const gib = async (wert: string): Promise<void> => {
+        await fenster.evaluate(`const i = document.querySelector("input[data-drawpad-smoke]"); i.focus(); i.select(); return true;`);
+        await fenster.send("Input.insertText", { text: wert });
+        await fenster.evaluate(`const i = document.querySelector("input[data-drawpad-smoke]"); i.dispatchEvent(new Event("change", { bubbles: true })); i.blur(); await new Promise((r) => setTimeout(r, 500)); return true;`);
+      };
+      try {
+        const feld = await fenster.evaluate<{ gefunden: boolean; typ: string; min: string; max: string; schieberImBereich: number }>(`
+          const root = document.querySelector(".vertical-tab-content") ?? document;
+          const pen = Array.from(root.querySelectorAll(".setting-item")).find((i) => /^pen$/i.test((i.querySelector(".setting-item-name")?.textContent ?? "").trim()));
+          if (pen) { (pen.querySelector(".setting-item-info") ?? pen).click(); await new Promise((r) => setTimeout(r, 1000)); }
+          const zeile = Array.from(document.querySelectorAll(".setting-item")).find((i) => (i.querySelector(".setting-item-name")?.textContent ?? "").trim() === "Minimum point distance");
+          const input = zeile?.querySelector("input");
+          input?.setAttribute("data-drawpad-smoke", "1");
+          return { gefunden: Boolean(input), typ: input?.type ?? "", min: input?.min ?? "", max: input?.max ?? "", schieberImBereich: document.querySelectorAll(".vertical-tab-content input[type=range]").length };
+        `);
+        if (!feld.gefunden) { record(P_D3, false, `Zeile nicht gefunden: ${q(feld)}`); return; }
+        await gib("1.3");
+        const nachGueltig = await gespeichert();
+        await gib("9");
+        const nachZuGross = await gespeichert();
+        const bilder = parseArgs(process.argv.slice(2)).value("bilder");
+        if (bilder) { mkdirSync(bilder, { recursive: true }); writeFileSync(join(bilder, "drawpad-einstellungen-stift.png"), await capture(fenster, undefined, 1, { sichtbarPruefen: false })); }
+        record(P_D3, feld.typ === "number" && feld.min === "0" && feld.max === "4" && nachGueltig === 1.3 && nachZuGross === 1.3,
+          `Feld ${q(feld)} · nach 1.3 gespeichert ${nachGueltig} · nach 9 gespeichert ${nachZuGross}`);
+      } finally {
+        await gib("0.5").catch(() => undefined);
         if (!alsModal) { await fenster.evaluate("window.close(); return true;").catch(() => undefined); fenster.close(); }
         await schliesseEinstellungen(cdp).catch(() => undefined);
       }
