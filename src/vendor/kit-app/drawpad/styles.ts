@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.1, src/apps/drawpad/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.152.0, src/apps/drawpad/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Das Stylesheet von DrawPad ('DRAWPAD_CSS'): die Regeln des Knopfs an der Einbettung und, wortgleich, jede Kit-Konstante '*_CSS', die die Importmenge von 'index.ts' erreicht (Fläche und Fenster der Skizze, Segment-Schalter, Einstellungs-Übersicht und was sie nach sich zieht).
  *  Das Plugin kopiert den Text in seine 'styles.css'; 'tests/apps/app-css-closure.test.ts' hält die Kit-Blöcke gegen die Konstanten (ändert sich eine, wird er rot, dann neu erzeugen). Die Konstante bleibt ein reines Literal ('tests/kit-css-literal.test.ts'). */
 export const DRAWPAD_CSS = `/* DrawPad — eigenes Stylesheet (Präfix okit-drawpad-). Nur Theme-Variablen, keine Vorrang-Markierung (UI-STANDARD §3). */
@@ -46,7 +46,8 @@ span.internal-embed.okit-drawpad-embed { display: inline-block; max-width: 100%;
   flex: 1 1 auto; height: auto; white-space: normal; overflow-wrap: break-word; line-height: var(--line-height-tight); text-align: center;
   border-block-start: 1px solid var(--background-modifier-border); border-inline-start: 1px solid var(--background-modifier-border); margin-block-start: -1px; margin-inline-start: -1px;
 }
-@container (max-width: 400px) {
+/* Die Schwelle liegt bei 500 px, nicht bei Obsidians 400: darüber stapelt Obsidian die Zeile nicht, und drei lange Beschriftungen ragten bis rund 480 px aus ihr heraus (gemessen 1.15.1: 66 px bei 410, 26 px bei 450). */
+@container (max-width: 500px) {
   .setting-item .setting-item-control .okit-segmented[role="radiogroup"] { flex-wrap: wrap; max-width: 100%; }
   .setting-item .setting-item-control .okit-segmented[role="radiogroup"] button.okit-segmented-btn {
     flex: 1 1 auto; height: auto; white-space: normal; overflow-wrap: break-word; line-height: var(--line-height-tight); text-align: center;
@@ -63,6 +64,8 @@ span.internal-embed.okit-drawpad-embed { display: inline-block; max-width: 100%;
 }
 /* Eigene Zeilen im Block stehen schon eingerückt: ihr seitlicher Abstand entfällt, auch in einer Hülle. */
 .setting-group .okit-setting-body:not(.setting-item) > * { --setting-items-padding-x: 0px; }
+/* Eine Überschrift (setHeading) rückt Obsidian mit eigenem seitlichem Innenabstand ein, nicht über die Variable oben: ohne diese Regel stünde sie doppelt eingerückt (gemessen 318 statt 302 px, llm-endpoint-manager). */
+.setting-group .okit-setting-body:not(.setting-item) .setting-item.setting-item-heading { padding-inline: 0; }
 /* Anderer Inhalt bekommt oben und unten den Zeilenabstand; steht vorn oder hinten eine eigene Zeile, bringt sie ihn mit. */
 .setting-group .okit-setting-body:not(.setting-item) > :first-child:not(.setting-item) { margin-top: var(--setting-items-padding-y); }
 .setting-group .okit-setting-body:not(.setting-item) > :last-child:not(.setting-item) { margin-bottom: var(--setting-items-padding-y); }
@@ -73,6 +76,14 @@ span.internal-embed.okit-drawpad-embed { display: inline-block; max-width: 100%;
 .setting-group .okit-setting-body:not(.setting-item) > .okit-collapsible.is-collapsed:last-child > .okit-collapsible-header { border-bottom: 0; }
 /* Kit: SETTINGS_OVERVIEW_CSS */
 .okit-overview-warning .okit-status { font-size: var(--font-ui-medium); color: var(--text-normal); }
+.okit-overview-jump { cursor: var(--cursor-link); }
+.okit-overview-jump:focus-visible { box-shadow: 0 0 0 2px var(--background-modifier-border-focus); border-radius: var(--radius-s); }
+.okit-overview-jump .setting-item-control { flex: 0 0 auto; gap: var(--size-4-2); }
+.okit-overview-value { color: var(--text-muted); font-size: var(--font-ui-small); max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.okit-overview-chevron { display: flex; color: var(--text-muted); }
+.is-phone .setting-item.okit-overview-jump { flex-direction: row; align-items: center; }
+.is-phone .setting-item.okit-overview-jump .setting-item-info { flex: 1 1 0; min-width: 0; }
+.is-phone .setting-item.okit-overview-jump .setting-item-control { width: auto; justify-content: flex-end; }
 /* Kit: SKETCH_MODAL_CSS */
 .modal.okit-sketch-modal { width: 96vw; max-width: 96vw; height: 92vh; max-height: 92vh; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 .is-mobile .modal.okit-sketch-modal { width: 100%; max-width: 100%; height: 100%; max-height: 100%; border-radius: 0; }

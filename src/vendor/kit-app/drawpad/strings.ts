@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.1, src/apps/drawpad/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.152.0, src/apps/drawpad/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Texte von DrawPad (UI-STANDARD §10): EN kanonisch, DE vollständig. Die Hilfe-Zeile der Einstellungen trägt das Kit (`helpSettingDefinitionFor`), hier stehen nur die Schlüssel der App; die Texte der Zeichenfläche
  *  und des Skizzen-Fensters stehen im Kit (`sketch-strings`). Die Schlüsselmengen prüft `tests/apps/drawpad/strings.test.ts`. */
 
@@ -28,7 +28,7 @@ export const DRAWPAD_STRINGS_EN: Record<string, string> = {
   "set.pressureExponent": "Pressure curve",
   "set.pressureExponentDesc": "Shape of the pressure response. 1 is linear, above 1 needs more pressure for a wide line, below 1 less.",
   "set.minDistance": "Minimum point distance",
-  "set.minDistanceDesc": "Points closer than this are skipped. A larger value gives a smoother line and a smaller file.",
+  "set.minDistanceDesc": "Points closer than this are skipped. A larger value gives a smoother line and a smaller file. From {0} to {1} world points.",
   "group.input": "Input",
   "area.inputDesc": "Predicted points, coalesced events and latency",
   "set.predicted": "Show predicted points",
@@ -86,7 +86,7 @@ export const DRAWPAD_STRINGS_DE: Record<string, string> = {
   "set.pressureExponent": "Druckkurve",
   "set.pressureExponentDesc": "Form der Druckantwort. 1 ist linear, über 1 braucht es mehr Druck für eine breite Linie, darunter weniger.",
   "set.minDistance": "Mindestabstand der Punkte",
-  "set.minDistanceDesc": "Punkte, die näher beieinander liegen, werden übersprungen. Ein größerer Wert gibt eine glattere Linie und eine kleinere Datei.",
+  "set.minDistanceDesc": "Punkte, die näher beieinander liegen, werden übersprungen. Ein größerer Wert gibt eine glattere Linie und eine kleinere Datei. Von {0} bis {1} Weltpunkten.",
   "group.input": "Eingabe",
   "area.inputDesc": "Vorhergesagte Punkte, Coalesced-Ereignisse und Latenz",
   "set.predicted": "Vorhergesagte Punkte zeigen",

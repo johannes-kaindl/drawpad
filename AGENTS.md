@@ -2,7 +2,7 @@
 
 Orientierung für KI-Agenten (Claude Code, Codex, …) und Mitwirkende an diesem Repository. Workspace-weite Standards (comply-or-explain): siehe [`../../workspace/_docs/CONVENTIONS.md`](../../workspace/_docs/CONVENTIONS.md) (maintainer-lokal, nicht Teil dieses Repos — ignorieren, falls im Klon nicht vorhanden).
 
-**Stand 2026-12-11 (Welle 46):** Version 0.1.0 ist veröffentlicht (Tag `0.1.0`, Forgejo und GitHub), vendort sind `obsidian-kit` 0.147.1 und code-kit 0.121.0. Offen sind die Store-Einreichung und die zweite iPad-Messung (Tasks im Cockpit). Das Design ist von Johannes freigegeben und liegt im Coding-Cockpit (`25_Coding/drawpad/`).
+**Stand 2026-12-11 (Welle 46):** Version 0.1.0 ist veröffentlicht (Tag `0.1.0`, Forgejo und GitHub), veröffentlicht mit `obsidian-kit` 0.147.1 und code-kit 0.121.0; auf dem Zweig `feat/w47-rel-a` sind `obsidian-kit` 0.152.0 und code-kit 0.124.0 vendort und noch nicht released. Offen sind die Store-Einreichung und die zweite iPad-Messung (Tasks im Cockpit). Das Design ist von Johannes freigegeben und liegt im Coding-Cockpit (`25_Coding/drawpad/`).
 
 ## Project character
 

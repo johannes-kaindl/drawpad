@@ -1,6 +1,8 @@
-// vendored from obsidian-kit@0.147.1, src/apps/drawpad/core/probes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.152.0, src/apps/drawpad/core/probes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Druckproben (Messung, Spec § 5 und Etappe 5): je Strich die Druckreihe, die Zeigerart, die Zahl der Coalesced-Ereignisse je Ereignis und die Dauer; KEINE Koordinaten (keine Handschrift in Messdaten).
  *  Die Datei liegt im Plugin-Ordner und heißt `druckproben-<Gerät>-<Datum>.json`; sie wird je Tag und Gerät fortgeschrieben. Rein: Form der Datei und Name; das Schreiben tut die Hülle. */
+
+import { localDate } from "../../../kit/local-stamp";
 
 export const PROBE_FORMAT = "drawpad-probes/1";
 
@@ -17,12 +19,10 @@ export interface ProbeFile {
   strokes: ProbeSample[];
 }
 
-const pad = (n: number): string => String(n).padStart(2, "0");
-
 /** `druckproben-ipad-2026-12-10.json`; das Gerät wird zu einem Dateinamen-sicheren Wort (Kleinbuchstaben, Ziffern, Bindestrich). */
 export function probeFileName(device: string, now: Date): string {
   const word = device.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "geraet";
-  return `druckproben-${word}-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+  return `druckproben-${word}-${localDate(now)}.json`;
 }
 
 const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.1, src/apps/drawpad/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.152.0, src/apps/drawpad/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Einstellungs-Tab von DrawPad (Spec § 5): deklarativ über `getSettingDefinitions` (Floor 1.15.1, kein `display()`), Hilfe-Zeile und Bereiche der Kit-Übersicht. Bereiche: Stift (die fünf Regler), Eingabe
  *  (Vorhersage, Coalesced, `desynchronized`), Skizze (Papier, Finger-Einstellung als Segment-Schalter, „Startwerte wiederherstellen“ mit Bestätigung), Messung („Druckproben aufzeichnen“, Standard aus).
  *  Die Finger-Einstellung gilt nur für dieses Gerät und steht NICHT in `data.json` (`sketch-device`). */
@@ -8,7 +8,7 @@ import type { FingerSetting } from "../../../kit/sketch-view";
 import { confirmAction } from "../../../kit-obsidian/confirm";
 import { buildSegmentedControl } from "../../../kit-obsidian/segmented-control";
 import { installSettingsOverviewRefresh, settingsOverviewDefinitions, type SettingsArea } from "../../../kit-obsidian/settings-overview";
-import { NUMBER_KEYS, NUMBER_LIMITS, type DrawPadSettings, type NumberKey } from "../core/settings";
+import { DEFAULT_SETTINGS, NUMBER_KEYS, NUMBER_LIMITS, type DrawPadSettings, type NumberKey } from "../core/settings";
 import type { DrawpadApp } from "./app";
 
 const BOOLEAN_KEYS = ["predicted", "coalesced", "desynchronized", "paper", "recordPressure"] as const;
@@ -33,6 +33,12 @@ export class DrawPadSettingTab extends PluginSettingTab {
     return { name, desc, control: { type: "slider", key, min: l.min, max: l.max, step: l.step, displayFormat: show(key) } } as unknown as SettingDefinitionItem;
   }
 
+  /** Zahlenfeld statt Schieber für Regler mit mehr als etwa 20 Stufen (UI-STANDARD §8). Nativ: ein Wert außerhalb der Grenzen wird nicht gespeichert, ein leeres Feld gibt `defaultValue` (gemessen 1.15.1, Kit `settings_walker`). */
+  private numberField(key: NumberKey, name: string, desc: string): SettingDefinitionItem {
+    const l = NUMBER_LIMITS[key];
+    return { name, desc, control: { type: "number", key, min: l.min, max: l.max, step: l.step, defaultValue: DEFAULT_SETTINGS[key] } } as unknown as SettingDefinitionItem;
+  }
+
   private toggle(key: BooleanKey, name: string, desc: string): SettingDefinitionItem {
     return { name, desc, control: { type: "toggle", key } } as unknown as SettingDefinitionItem;
   }
@@ -47,7 +53,7 @@ export class DrawPadSettingTab extends PluginSettingTab {
           this.slider("smoothing", t("set.smoothing"), t("set.smoothingDesc")),
           this.slider("pressureInfluence", t("set.pressureInfluence"), t("set.pressureInfluenceDesc")),
           this.slider("pressureExponent", t("set.pressureExponent"), t("set.pressureExponentDesc")),
-          this.slider("minDistance", t("set.minDistance"), t("set.minDistanceDesc")),
+          this.numberField("minDistance", t("set.minDistance"), t("set.minDistanceDesc", String(NUMBER_LIMITS.minDistance.min), String(NUMBER_LIMITS.minDistance.max))),
         ],
       },
       {

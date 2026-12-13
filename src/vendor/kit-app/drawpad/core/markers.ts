@@ -1,18 +1,5 @@
-// vendored from obsidian-kit@0.147.1, src/apps/drawpad/core/markers.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
-/** Erkennung „trägt DrawPad-Metadaten“ an einem Textanfang (Spec § 4.4: der Knopf an der Einbettung erscheint nur an Skizzen von DrawPad) und die Treffersuche „Cursor auf einem Link“.
- *  Der Schreiber (`writeSketchSvg`, code-kit) legt `<metadata id="drawpad">` mit `"format":"drawpad/1"` gleich hinter den Kopf der Datei; ein Anfang von `DRAWPAD_HEAD_CHARS` Zeichen genügt, die Erkennung prüft
- *  nur ihn. Gelesen wird die Datei vom Aufrufer (`embed-buttons.ts`) über `vault.cachedRead`, also aus Obsidians Zwischenspeicher und einmal je Pfad und `mtime`;
- *  ein Teillesen über den Adapter wäre an jedem Gerät eigener Code für eine Datei von etwa 1 MB, die Obsidian für die Einbettung ohnehin liest. Das ist eine Vorauswahl für die Oberfläche, kein Urteil über die Datei: ob sie unverändert und lesbar ist, entscheidet beim Öffnen `readSketchSvg` (Prüfsumme, Schema). */
-
-/** So viele Zeichen vom Anfang der Datei genügen, um die Metadaten zu sehen. */
-export const DRAWPAD_HEAD_CHARS = 2048;
-
-/** Trägt dieser Textanfang die Metadaten einer Skizze von DrawPad? */
-export function carriesDrawPadMetadata(head: string): boolean {
-  const text = head.length > DRAWPAD_HEAD_CHARS ? head.slice(0, DRAWPAD_HEAD_CHARS) : head;
-  const at = text.indexOf("<metadata id=\"drawpad\">");
-  return at >= 0 && text.indexOf("\"format\":\"drawpad/1\"", at) > at;
-}
+// vendored from obsidian-kit@0.152.0, src/apps/drawpad/core/markers.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+/** Die Treffersuche „Cursor auf einem Link“ und die Endungsprüfung. Die Erkennung „trägt DrawPad-Metadaten“ (Spec § 4.4) liegt beim Schreiber der Datei: code-kit `pure/sketch-svg` (`carriesDrawPadMetadata`, `DRAWPAD_HEAD_CHARS`). */
 
 /** Ist es ein Pfad auf eine SVG-Datei (Endung, ohne Rücksicht auf Groß- und Kleinschreibung)? */
 export function isSvgPath(path: string): boolean {

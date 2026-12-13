@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.1, src/apps/drawpad/obsidian/embed-buttons.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.152.0, src/apps/drawpad/obsidian/embed-buttons.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Knopf an der Einbettung (Spec § 4.4): an jeder eingebetteten `.svg`, die DrawPad-Metadaten trägt, steht in Lese- und Live-Vorschau-Ansicht ein Knopf mit Stift-Symbol, der weiterzeichnet.
  *  Mindestens 44 px, `aria-label`, mit der Tastatur erreichbar (ein echter `button`). Die Notiz scrollt weiter frei: es gibt keinen Tipp-Handler auf dem Bild selbst, nur auf dem Knopf.
  *
@@ -7,7 +7,9 @@
  *  wenn sich ihr `mtime` geändert hat, und nur ihr Anfang wird geprüft (`carriesDrawPadMetadata`); beim Rendern fällt kein Lesen an. Der Knopf ist ein Hinweis der Oberfläche, kein Urteil: ob die
  *  Datei unverändert ist, entscheidet beim Öffnen `readSketchSvg`. */
 import { MarkdownView, TFile, setIcon, setTooltip, type App, type Plugin, type WorkspaceLeaf } from "obsidian";
-import { carriesDrawPadMetadata, isSvgPath, linkPathOf } from "../core/markers";
+import { carriesDrawPadMetadata } from "../../../kit/sketch-svg";
+import { resolveLinkTarget } from "../../../kit-obsidian/resolve-link";
+import { isSvgPath, linkPathOf } from "../core/markers";
 
 export const SCAN_DELAY_MS = 120;
 export const EMBED_BUTTON_CLASS = "okit-drawpad-embed-btn";
@@ -71,10 +73,12 @@ export class EmbedButtons {
   async scan(root: HTMLElement, sourcePath: string): Promise<void> {
     const embeds = Array.from(root.querySelectorAll<HTMLElement>(".internal-embed[src]"));
     for (const embed of embeds) {
-      const src = linkPathOf(embed.getAttribute("src") ?? "");
-      if (!isSvgPath(src) || embed.querySelector(`.${EMBED_BUTTON_CLASS}`) !== null) continue;
-      const file = this.app.metadataCache.getFirstLinkpathDest(src, sourcePath);
-      if (!(file instanceof TFile) || !(await this.isDrawPadSketch(file))) continue;
+      const src = embed.getAttribute("src") ?? "";
+      // Vorfilter vor der Auflösung: ein Durchgang läuft bei jeder Änderung der Ansicht.
+      if (!isSvgPath(linkPathOf(src)) || embed.querySelector(`.${EMBED_BUTTON_CLASS}`) !== null) continue;
+      const hit = resolveLinkTarget(this.app, src, sourcePath, { extensions: ["svg"] });
+      if (!hit.ok || !(await this.isDrawPadSketch(hit.file))) continue;
+      const { file } = hit;
       if (this.stopped || embed.querySelector(`.${EMBED_BUTTON_CLASS}`) !== null) continue;
       this.addButton(embed, file);
     }

@@ -1,4 +1,4 @@
-// vendored from code-kit@0.121.0, src/ts/pure/sketch-svg.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from code-kit@0.124.0, src/ts/pure/sketch-svg.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** sketch-svg — the file format `drawpad/1`: a sketch is ONE SVG file that carries its own strokes. `writeSketchSvg` makes the text, `readSketchSvg` reads it
  *  back. Pure and without any DOM API (a regular expression and `JSON.parse`, never an XML parser), so it runs the same in tests and in every plugin; errors
  *  come back as a value, nothing throws.
@@ -383,6 +383,18 @@ export function sketchGuardOptions(text: string, limits: SketchLimits = DEFAULT_
   const again = writeSketchSvg(read.document, limits);
   if (!again.ok || again.svg !== text) return {};
   return { maxBytes: limits.maxChars, maxElements: limits.maxElements };
+}
+
+/** So many characters from the start of a file are enough to see the metadata: `writeSketchSvg` puts it right behind the head of the file. */
+export const DRAWPAD_HEAD_CHARS = 2048;
+
+/** Does this start of a file carry the metadata of a DrawPad sketch (`<metadata id="drawpad">` with `"format":"drawpad/1"`)? Only the first
+ *  {@link DRAWPAD_HEAD_CHARS} characters are looked at. A cheap preselection for a surface (a button on an embed), not a verdict: whether the file is
+ *  unchanged and readable is `readSketchSvg`'s answer. Origin: the DrawPad app in obsidian-kit (`apps/drawpad/core/markers`, Welle 46). */
+export function carriesDrawPadMetadata(head: string): boolean {
+  const text = head.length > DRAWPAD_HEAD_CHARS ? head.slice(0, DRAWPAD_HEAD_CHARS) : head;
+  const at = text.indexOf('<metadata id="drawpad">');
+  return at >= 0 && text.indexOf(`"format":"${SKETCH_FORMAT}"`, at) > at;
 }
 
 // ── budget while drawing ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

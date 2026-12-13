@@ -394,10 +394,11 @@ async function main(): Promise<void> {
         if (!feld.gefunden) { record(P_D3, false, `Zeile nicht gefunden: ${q(feld)}`); return; }
         await gib("1.3");
         const nachGueltig = await gespeichert();
-        await gib("9");
-        const nachZuGross = await gespeichert();
+        // Bild VOR der Eingabe außerhalb der Grenzen: es zeigt das Feld mit einem gültigen Wert.
         const bilder = parseArgs(process.argv.slice(2)).value("bilder");
         if (bilder) { mkdirSync(bilder, { recursive: true }); writeFileSync(join(bilder, "drawpad-einstellungen-stift.png"), await capture(fenster, undefined, 1, { sichtbarPruefen: false })); }
+        await gib("9");
+        const nachZuGross = await gespeichert();
         record(P_D3, feld.typ === "number" && feld.min === "0" && feld.max === "4" && nachGueltig === 1.3 && nachZuGross === 1.3,
           `Feld ${q(feld)} · nach 1.3 gespeichert ${nachGueltig} · nach 9 gespeichert ${nachZuGross}`);
       } finally {

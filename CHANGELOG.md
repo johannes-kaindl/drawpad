@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Minimum point distance is a number field; percent-encoded sketch embeds get the edit button.
+
 ## [0.1.0] — 2026-12-11
 
 ### Added

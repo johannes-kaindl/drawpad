@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.147.1, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.152.0, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Ablauf von DrawPad (Spec § 3, 4.4, 5, 6): lädt die Einstellungen, setzt die Plugin-API v1 (`plugin.api = { version: 1, requestSketch }`), meldet Befehle, Seitenleisten-Symbol, Editor- und Dateimenü,
  *  den Knopf an der Einbettung und den Einstellungs-Tab an. Die Fläche und das Fenster sind Kit-Bausteine (`openSketchOutcome`); DrawPad trägt die Einstellungen, die Ablage und die Verdrahtung mit der Notiz.
  *
@@ -13,7 +13,10 @@ import { confirmAction } from "../../../kit-obsidian/confirm";
 import { pickNote } from "../../../kit-obsidian/pick-note";
 import { openSketchOutcome, type OpenSketchModalOptions, type SketchForeignFile } from "../../../kit-obsidian/sketch-modal";
 import { loadSketchDevice, saveSketchDevice } from "../../../kit-obsidian/sketch-device";
-import { linkAtCursor, linkPathOf, isSvgPath } from "../core/markers";
+import { openMarkdownView } from "../../../kit-obsidian/open-note";
+import { pluginDir } from "../../../kit-obsidian/plugin-dir";
+import { resolveLinkTarget } from "../../../kit-obsidian/resolve-link";
+import { linkAtCursor, isSvgPath } from "../core/markers";
 import { DEFAULT_SETTINGS, loadSettings, resetSettings, toSurfaceOptions, withSetting, type DrawPadSettings } from "../core/settings";
 import { EmbedButtons } from "./embed-buttons";
 import { ProbeWriter } from "./probe-writer";
@@ -113,8 +116,8 @@ export class DrawpadApp {
     const entries = [...(cache?.embeds ?? []), ...(cache?.links ?? [])];
     const link = linkAtCursor(entries, editor.getCursor());
     if (link === null) return null;
-    const target = this.app.metadataCache.getFirstLinkpathDest(linkPathOf(link), note.path);
-    return target instanceof TFile && isSvgPath(target.path) ? target : null;
+    const hit = resolveLinkTarget(this.app, link, note.path, { extensions: ["svg"] });
+    return hit.ok ? hit.file : null;
   }
 
   private async pickAndContinue(): Promise<void> {
@@ -206,7 +209,7 @@ export class DrawpadApp {
     if (this.probes === null) {
       this.probes = new ProbeWriter({
         adapter: this.app.vault.adapter,
-        dir: this.plugin.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.plugin.manifest.id}`,
+        dir: pluginDir(this.plugin),
         device: platformLabel(),
         onError: () => { /* die Messung ist freiwillig; ein Schreibfehler stört das Zeichnen nicht */ },
       });
@@ -219,7 +222,7 @@ export class DrawpadApp {
   private insertLink(note: NoteTarget, file: TFile): string {
     let text = this.app.fileManager.generateMarkdownLink(file, note.file.path);
     if (!text.startsWith("!")) text = `!${text}`;
-    const view = this.openViewOf(note.file);
+    const view = openMarkdownView(this.app, note.file);
     if (view !== null) view.editor.replaceRange(text, note.pos);
     else void this.app.vault.process(note.file, (data) => `${data}${data.endsWith("\n") || data === "" ? "" : "\n"}${text}\n`);
     return text;
@@ -228,7 +231,7 @@ export class DrawpadApp {
   /** Nimmt den eingesetzten Link wieder heraus (Verwerfen einer neuen Skizze). Nur das erste Vorkommen; fehlt er, geschieht nichts. Ist die Notiz offen, geht es über den Editor: dort steht der Link schon, auf der
    *  Platte (noch) nicht, und ein Umweg über die Datei ließe ihn beim nächsten Speichern des Editors wieder auftauchen. */
   private async removeLink(note: TFile, text: string): Promise<void> {
-    const view = this.openViewOf(note);
+    const view = openMarkdownView(this.app, note);
     if (view !== null) {
       const at = view.editor.getValue().indexOf(text);
       if (at >= 0) view.editor.replaceRange("", view.editor.offsetToPos(at), view.editor.offsetToPos(at + text.length));
@@ -238,12 +241,6 @@ export class DrawpadApp {
       const at = data.indexOf(text);
       return at < 0 ? data : data.slice(0, at) + data.slice(at + text.length);
     });
-  }
-
-  private openViewOf(file: TFile): MarkdownView | null {
-    let found: MarkdownView | null = null;
-    this.app.workspace.iterateAllLeaves((leaf) => { if (found === null && leaf.view instanceof MarkdownView && leaf.view.file?.path === file.path) found = leaf.view; });
-    return found;
   }
 }
 
