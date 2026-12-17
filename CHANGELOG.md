@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- The edit button on an embedded sketch sits at the bottom left, so Obsidian's own edit button no longer covers it in Live Preview.
+
 ## [0.1.1] — 2026-12-13
 
 ### Changed

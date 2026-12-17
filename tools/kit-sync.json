@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.152.0"
+      "ref": "0.159.2"
     },
     "code-kit": {
-      "ref": "0.124.0"
+      "ref": "0.129.2"
     }
   },
   "targets": [
@@ -57,7 +57,9 @@
         "text-anchor",
         "text-clip",
         "text-window",
-        "word-diff"
+        "word-diff",
+        "filename-template",
+        "replace-span"
       ]
     },
     {
@@ -93,7 +95,11 @@
         "tasknotes-source",
         "vault-crews-source",
         "vault-path",
-        "vault-write-guard"
+        "vault-write-guard",
+        "output-target",
+        "shared-settings",
+        "tasknotes-provider",
+        "tool-provider"
       ],
       "rewrite": [
         [
@@ -139,7 +145,10 @@
         "sketch-surface",
         "sketch-types",
         "status-indicator",
-        "write-ports"
+        "write-ports",
+        "embed-buttons",
+        "open-documents",
+        "shared-settings"
       ],
       "rewrite": [
         [

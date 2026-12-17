@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.152.0, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.159.2, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Ablauf von DrawPad (Spec § 3, 4.4, 5, 6): lädt die Einstellungen, setzt die Plugin-API v1 (`plugin.api = { version: 1, requestSketch }`), meldet Befehle, Seitenleisten-Symbol, Editor- und Dateimenü,
  *  den Knopf an der Einbettung und den Einstellungs-Tab an. Die Fläche und das Fenster sind Kit-Bausteine (`openSketchOutcome`); DrawPad trägt die Einstellungen, die Ablage und die Verdrahtung mit der Notiz.
  *
@@ -18,7 +18,9 @@ import { pluginDir } from "../../../kit-obsidian/plugin-dir";
 import { resolveLinkTarget } from "../../../kit-obsidian/resolve-link";
 import { linkAtCursor, isSvgPath } from "../core/markers";
 import { DEFAULT_SETTINGS, loadSettings, resetSettings, toSurfaceOptions, withSetting, type DrawPadSettings } from "../core/settings";
-import { EmbedButtons } from "./embed-buttons";
+import { carriesDrawPadMetadata } from "../../../kit/sketch-svg";
+import { occursOnce, replaceOnce } from "../../../kit/replace-span";
+import { installEmbedButtons } from "../../../kit-obsidian/embed-buttons";
 import { ProbeWriter } from "./probe-writer";
 import { DrawPadSettingTab } from "./settings-tab";
 
@@ -39,7 +41,6 @@ export class DrawpadApp {
   /** Die Plugin-API v1, auch unter `plugin.api`. */
   readonly api: DrawPadApi;
   private probes: ProbeWriter | null = null;
-  private embeds: EmbedButtons | null = null;
 
   constructor(private readonly plugin: Plugin) {
     this.app = plugin.app;
@@ -51,8 +52,16 @@ export class DrawpadApp {
     (this.plugin as unknown as { api: DrawPadApi }).api = this.api;
     this.registerCommands();
     this.registerMenus();
-    this.embeds = new EmbedButtons(this.app, { label: () => t("embed.continue"), onContinue: (file) => { void this.continueSketch(file); } });
-    this.embeds.start(this.plugin);
+    // Knopf an jeder eingebetteten `.svg` mit DrawPad-Metadaten (Spec § 4.4); Aussehen (≥ 44 px) steht in `styles.ts`. Der Knopf ist ein Hinweis, kein Urteil: ob die Datei unverändert ist, entscheidet `readSketchSvg` beim Öffnen.
+    installEmbedButtons(this.plugin, {
+      className: "okit-drawpad-embed-btn",
+      hostClass: "okit-drawpad-embed",
+      icon: "pencil",
+      label: () => t("embed.continue"),
+      extensions: ["svg"],
+      contentMatches: carriesDrawPadMetadata,
+      onClick: (file) => { void this.continueSketch(file); },
+    });
     this.plugin.addSettingTab(new DrawPadSettingTab(this.app, this.plugin, this));
   }
 
@@ -228,19 +237,19 @@ export class DrawpadApp {
     return text;
   }
 
-  /** Nimmt den eingesetzten Link wieder heraus (Verwerfen einer neuen Skizze). Nur das erste Vorkommen; fehlt er, geschieht nichts. Ist die Notiz offen, geht es über den Editor: dort steht der Link schon, auf der
-   *  Platte (noch) nicht, und ein Umweg über die Datei ließe ihn beim nächsten Speichern des Editors wieder auftauchen. */
+  /** Nimmt den eingesetzten Link wieder heraus (Verwerfen einer neuen Skizze). Nur wenn er genau einmal dasteht (`replaceOnce`): steht derselbe Link mehrmals, ist nicht entscheidbar, welcher der eingesetzte war,
+   *  und es geschieht nichts, ebenso wenn er fehlt. Ist die Notiz offen, geht es über den Editor: dort steht der Link schon, auf der Platte (noch) nicht, und ein Umweg über die Datei ließe ihn beim
+   *  nächsten Speichern des Editors wieder auftauchen. */
   private async removeLink(note: TFile, text: string): Promise<void> {
     const view = openMarkdownView(this.app, note);
     if (view !== null) {
-      const at = view.editor.getValue().indexOf(text);
-      if (at >= 0) view.editor.replaceRange("", view.editor.offsetToPos(at), view.editor.offsetToPos(at + text.length));
+      const value = view.editor.getValue();
+      if (!occursOnce(value, text)) return;
+      const at = value.indexOf(text);
+      view.editor.replaceRange("", view.editor.offsetToPos(at), view.editor.offsetToPos(at + text.length));
       return;
     }
-    await this.app.vault.process(note, (data) => {
-      const at = data.indexOf(text);
-      return at < 0 ? data : data.slice(0, at) + data.slice(at + text.length);
-    });
+    await this.app.vault.process(note, (data) => replaceOnce(data, text, "") ?? data);
   }
 }
 

@@ -1,4 +1,4 @@
-// vendored from code-kit@0.124.0, src/ts/pure/sketch-svg.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from code-kit@0.129.2, src/ts/pure/sketch-svg.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** sketch-svg — the file format `drawpad/1`: a sketch is ONE SVG file that carries its own strokes. `writeSketchSvg` makes the text, `readSketchSvg` reads it
  *  back. Pure and without any DOM API (a regular expression and `JSON.parse`, never an XML parser), so it runs the same in tests and in every plugin; errors
  *  come back as a value, nothing throws.
@@ -55,7 +55,7 @@
  *  Origin: `stift-prototyp/src/strich.ts` (`alsSvg`, 2026-11-28) and the DrawPad design § 3. */
 import { isRecord } from "./is-record";
 import { sha256HexUtf8 } from "./sha256";
-import { RASTER_COST_REFERENCE_WIDTH_PX, rasterRenderCost, strokeEdgeRows, svgPathLength, svgPathMeasure } from "./svg-size";
+import { MEETING_MIN_VERTICES, RASTER_COST_REFERENCE_WIDTH_PX, meetingCost, rasterRenderCost, strokeEdgeRows, svgPathLength, svgPathMeasure } from "./svg-size";
 import {
   fmt,
   freehandPath,
@@ -247,7 +247,14 @@ function drawCost(markup: string): { elements: number; cost: number } {
   let vertices = 0;
   for (const m of markup.matchAll(/ d="([^"]*)"/g)) {
     const d = m[1] ?? "";
-    vertices += (d.match(PATH_NUMBER) ?? []).length + (d.match(/[A-Za-z]/g) ?? []).length;
+    const count = (d.match(PATH_NUMBER) ?? []).length + (d.match(/[A-Za-z]/g) ?? []).length;
+    vertices += count;
+    // only a filled outline gets this long (the paths of a `simple` stroke have two vertices each), so there is no stroke to reach with
+    if (count >= MEETING_MIN_VERTICES) {
+      const segments: number[] = [];
+      svgPathMeasure(d, 0, segments);
+      vertices += meetingCost(segments, 0);
+    }
   }
   return { elements, cost: elements + vertices };
 }
