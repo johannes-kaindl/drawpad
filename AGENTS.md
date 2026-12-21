@@ -52,7 +52,7 @@ sh tools/sync-kit.sh   # Kit-Vendoring über das Dach-Werkzeug (Konfiguration: t
 - Für Kit-Vendoring und Tag-Stände: `../../tools/kit-sync/README.md` im Dach; Release und Store: `../../.claude/rules/release-und-store.md`.
 
 - Vor jeder Arbeit am Plugin die freigegebene Spec: `$CODING_COCKPIT_VAULT/25_Coding/obsidian-plugins/drawpad/_SDD/2026-11-30-stift-design.md` (Cockpit, nicht im Repo).
-- Für Messwerte und Bediengefühl des Wegwerf-Prototyps: `../stift-prototyp/` im Dach (lokales Git, nicht veröffentlicht) und die Task „Idee — Handschrift und Zeichnen mit dem Apple Pencil am iPad als eigenes Plugin“ im Dach-Cockpit.
+- Für Messwerte und Bediengefühl des Wegwerf-Prototyps: `~/Archive/reste/obsidian-plugins-stift-prototyp/` (archiviert 2026-12-21, ohne `.git`; Verlauf als `stift-prototyp.bundle` und `GIT-LOG.txt` im Ordner) und die Task „Idee — Handschrift und Zeichnen mit dem Apple Pencil am iPad als eigenes Plugin“ im Dach-Cockpit.
 
 ## Memory
 
