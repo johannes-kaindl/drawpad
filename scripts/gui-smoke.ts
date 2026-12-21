@@ -26,7 +26,7 @@
  *     ASAR="$HOME/.cache/obsidian-plugins-planung/2026-12-05-w42/obsidian-1.15.1.asar" \
  *     PILOT_ASAR="$HOME/.cache/obsidian-plugins-planung/2026-12-05-w42/obsidian-1.15.1.asar" \
  *     && python3 ~/.claude/hooks/obsidian-cdp-lock.py acquire --label drawpad --intent "GUI-Smoke" --exclusive focus --port 9932 --ttl 700 --warten 540 \
- *     && ../../tools/obsidian-cdp/messlauf.sh
+ *     && ../tools/obsidian-cdp/messlauf.sh
  *
  * Der erste Lauf nach dem Anlegen eines Profils ist ein Aufwärmlauf und zählt nicht. Ein frisches Profil fragt „Trust author?“ und startet im
  * Restricted Mode — `bereiteInstanzVor` bestätigt den Dialog und hebt den Modus auf, bevor etwas gemessen wird.
@@ -38,12 +38,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cwd } from "node:process";
 
-import { createBilanz, parseArgs, runDriver } from "../../../tools/obsidian-cdp/bilanz.js";
-import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireVisible, schliesseEinstellungen } from "../../../tools/obsidian-cdp/cdp.js";
-import { buildVault, requireEigenerBuild, stagingVaultDir } from "../../../tools/obsidian-cdp/vault.js";
-import { messeErreichbarkeit } from "../../../tools/obsidian-cdp/pflichtpunkte.js";
-import { capture } from "../../../tools/obsidian-cdp/shot.js";
-import { lehneLaunchAb } from "../../../tools/obsidian-cdp/zweitinstanz.js";
+import { createBilanz, parseArgs, runDriver } from "../../tools/obsidian-cdp/bilanz.js";
+import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireVisible, schliesseEinstellungen } from "../../tools/obsidian-cdp/cdp.js";
+import { buildVault, requireEigenerBuild, stagingVaultDir } from "../../tools/obsidian-cdp/vault.js";
+import { messeErreichbarkeit } from "../../tools/obsidian-cdp/pflichtpunkte.js";
+import { capture } from "../../tools/obsidian-cdp/shot.js";
+import { lehneLaunchAb } from "../../tools/obsidian-cdp/zweitinstanz.js";
 import { bogen, oeffneNotiz, svgDateien, warteAufFenster, warteBisZu, wischeFinger, zeichne, zeichneStift } from "./sketch-input.js";
 
 const REPO_NAME = "drawpad";

@@ -2,8 +2,8 @@
  * Gemeinsame Handgriffe für GUI-Smoke und Aufnahmen: im Skizzen-Fenster mit ECHTEN Zeigerereignissen (`Input.dispatchMouseEvent`) zeichnen,
  * Notiz öffnen, Fenster abwarten. Reine Hilfen, kein Prüfpunkt.
  */
-import type { Cdp } from "../../../tools/obsidian-cdp/cdp.js";
-import { pollUntil } from "../../../tools/obsidian-cdp/cdp.js";
+import type { Cdp } from "../../tools/obsidian-cdp/cdp.js";
+import { pollUntil } from "../../tools/obsidian-cdp/cdp.js";
 
 /** Punkte relativ zur Zeichenfläche (0 bis 1). */
 export type Spur = ReadonlyArray<readonly [number, number]>;
