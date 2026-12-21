@@ -9,7 +9,7 @@
  *   export REPO=<Ordner des Plugins unter obsidian-plugins> VAULT=drawpad PORT=9932 RUNNER=shots SMOKE_ARGS="--out docs/images" \
  *     STAGING_VAULTS_DIR=<Staging-Wurzel> ASAR=<obsidian-1.15.1.asar> PILOT_ASAR=<dieselbe Datei> \
  *     && python3 ~/.claude/hooks/obsidian-cdp-lock.py acquire --label drawpad --intent "README-Bilder" --exclusive focus --port 9932 --ttl 900 --warten 540 \
- *     && ../tools/obsidian-cdp/messlauf.sh
+ *     && ../../tools/obsidian-cdp/messlauf.sh
  *
  *   npm run shots -- --list              Vertrag anzeigen
  *   npm run shots -- --port <p> [--only hero.png] [--out docs/images]
@@ -18,10 +18,10 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { cwd } from "node:process";
 
-import { parseArgs, runDriver } from "../../tools/obsidian-cdp/bilanz.js";
-import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireUntil, requireVisible, schliesseEinstellungen, type Cdp } from "../../tools/obsidian-cdp/cdp.js";
-import { boxOf, capture, setWindowSize, writeShot, type Rect, type ShotOptions } from "../../tools/obsidian-cdp/shot.js";
-import { lehneLaunchAb } from "../../tools/obsidian-cdp/zweitinstanz.js";
+import { parseArgs, runDriver } from "../../../tools/obsidian-cdp/bilanz.js";
+import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireUntil, requireVisible, schliesseEinstellungen, type Cdp } from "../../../tools/obsidian-cdp/cdp.js";
+import { boxOf, capture, setWindowSize, writeShot, type Rect, type ShotOptions } from "../../../tools/obsidian-cdp/shot.js";
+import { lehneLaunchAb } from "../../../tools/obsidian-cdp/zweitinstanz.js";
 import { bogen, oeffneNotiz, svgDateien, warteAufFenster, warteBisZu, zeichne, type Box, type Spur } from "./sketch-input.js";
 
 const REPO_NAME = "drawpad";
