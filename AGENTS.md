@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Orientierung für KI-Agenten (Claude Code, Codex, …) und Mitwirkende an diesem Repository. Workspace-weite Standards (comply-or-explain): siehe [`../../workspace/_docs/CONVENTIONS.md`](../../workspace/_docs/CONVENTIONS.md) (maintainer-lokal, nicht Teil dieses Repos — ignorieren, falls im Klon nicht vorhanden).
+Orientierung für KI-Agenten (Claude Code, Codex, …) und Mitwirkende an diesem Repository. Workspace-weite Standards (comply-or-explain): siehe [`../../../workspace/_docs/CONVENTIONS.md`](../../../workspace/_docs/CONVENTIONS.md) (maintainer-lokal, nicht Teil dieses Repos — ignorieren, falls im Klon nicht vorhanden).
 
-**Stand 2026-12-13 (Welle 47):** Version 0.1.0 ist veröffentlicht (Tag `0.1.0`, Forgejo und GitHub, mit `obsidian-kit` 0.147.1 und code-kit 0.121.0) und im Community-Store („Passed · Excellent“, gemessen am 2026-12-12); die zweite iPad-Messung lief am 2026-12-11. Auf dem Zweig `feat/w47-rel-a` sind `obsidian-kit` 0.152.0 und code-kit 0.124.0 vendort und noch nicht released. Offene Aufgaben stehen im Cockpit. Das Design ist von Johannes freigegeben und liegt im Coding-Cockpit (`25_Coding/drawpad/`).
+**Stand 2026-12-13 (Welle 47):** Version 0.1.0 ist veröffentlicht (Tag `0.1.0`, Forgejo und GitHub, mit `obsidian-kit` 0.147.1 und code-kit 0.121.0) und im Community-Store („Passed · Excellent“, gemessen am 2026-12-12); die zweite iPad-Messung lief am 2026-12-11. Auf dem Zweig `feat/w47-rel-a` sind `obsidian-kit` 0.152.0 und code-kit 0.124.0 vendort und noch nicht released. Offene Aufgaben stehen im Cockpit. Das Design ist von Johannes freigegeben und liegt im Coding-Cockpit (`25_Coding/obsidian-plugins/drawpad/`).
 
 ## Project character
 
@@ -24,7 +24,7 @@ npm test               # Wächter (absolute Pfade, NUL-Bytes) + vitest run (nur 
 npm run styles         # styles.css aus den vendorten CSS-Konstanten erzeugen
 npm run lint           # Inline-Disable-Wächter + eslint src (Store-Vorschau, 0 Warnungen)
 npm run gate           # lint + typecheck + typecheck:test + typecheck:scripts + test + check:pure + check:bundle
-npm run smoke:gui      # GUI-Smoke gegen eine Zweitinstanz (Rezept im Kopf von scripts/gui-smoke.ts; ein Aufruf über ../tools/obsidian-cdp/messlauf.sh)
+npm run smoke:gui      # GUI-Smoke gegen eine Zweitinstanz (Rezept im Kopf von scripts/gui-smoke.ts; ein Aufruf über ../../tools/obsidian-cdp/messlauf.sh)
 npm run shots          # README-Bilder aufnehmen (Rezept im Kopf von scripts/shots.ts, Vertrag docs/images/README.md)
 npm run shots:check    # Bild-Standard und Alt-Texte prüfen (readme_lint aus dem Dach-Umfeld)
 npm run deploy         # Build + Kopie nach $OBSIDIAN_PLUGIN_DIR (muss gesetzt sein)
@@ -37,7 +37,7 @@ sh tools/sync-kit.sh   # Kit-Vendoring über das Dach-Werkzeug (Konfiguration: t
 - Markdown-Dateien: ein Absatz je Zeile (Johannes' Regel seit 2026-09-19).
 - **Der Code liegt in obsidian-kit, nicht hier** (Entscheidung Johannes 2026-12-02: Plugins vendoren nur): App `src/apps/drawpad/` (`mountDrawpad(plugin)`, `DRAWPAD_CSS`, Texte DE und EN), vendort über `tools/kit-sync.json` nach `src/vendor/kit-app/drawpad/`. Hier bleiben `src/main.ts` (ruft `mountDrawpad`, die App hängt die Plugin-API v1 an `plugin.api`), Manifest, `styles.css` (`npm run styles` nach jedem Vendoring, `tests/wiring.test.ts` prüft), Doku, Fixture-Vault und GUI-Smoke. Eine Änderung am Verhalten braucht Kit-Branch, Kit-Tag und Neu-Vendoring; vendorte Dateien nie von Hand ändern. Vorlage ist `yijing-oracle` (Hülle) und `pseudonymizer` (App mit Plugin-API).
 - **Neu vendoren (Reihenfolge):** (1) `tools/kit-sync.json`: Refs auf die Tags heben. (2) `sh tools/sync-kit.sh`; meldet das Werkzeug eine „Hülle“, die Module in die Ziele eintragen, bis `--check` grün ist (Ziele: code-kit pure und web nach `src/vendor/kit`, obsidian-kit pure nach `src/vendor/kit`, obsidian nach `src/vendor/kit-obsidian`, die App samt `core/` und `obsidian/` nach `src/vendor/kit-app/drawpad`). (3) `npm run styles` (`SOURCES` braucht nur `DRAWPAD_CSS`, sie trägt die Kit-Blöcke schon). (4) `npm run gate`. (5) GUI-Smoke fahren, bei sichtbarer Änderung die Bilder neu aufnehmen (Skill `readme-shots`).
-- **Release-Infrastruktur:** Skripte laufen zentral im Dach (`../tools/release/`), `release.yml` und die Wächter sind byte-gleich zu `tools/release-template/` bzw. `_docs/templates/scripts/`. Die Bilder liegen in `docs/images/` (Vertrag dort, erzeugt von `scripts/shots.ts`).
+- **Release-Infrastruktur:** Skripte laufen zentral im Dach (`../../tools/release/`), `release.yml` und die Wächter sind byte-gleich zu `tools/release-template/` bzw. `_docs/templates/scripts/`. Die Bilder liegen in `docs/images/` (Vertrag dort, erzeugt von `scripts/shots.ts`).
 - Der Ordner `src/vendor` bleibt im Lint (wie bei `yijing-oracle`): der Store scannt den GitHub-Stand samt Vendor-Code.
 
 ## Gotchas
@@ -49,9 +49,9 @@ sh tools/sync-kit.sh   # Kit-Vendoring über das Dach-Werkzeug (Konfiguration: t
 
 ## Context index
 
-- Für Kit-Vendoring und Tag-Stände: `../tools/kit-sync/README.md` im Dach; Release und Store: `../.claude/rules/release-und-store.md`.
+- Für Kit-Vendoring und Tag-Stände: `../../tools/kit-sync/README.md` im Dach; Release und Store: `../../.claude/rules/release-und-store.md`.
 
-- Vor jeder Arbeit am Plugin die freigegebene Spec: `$CODING_COCKPIT_VAULT/25_Coding/drawpad/_SDD/2026-11-30-stift-design.md` (Cockpit, nicht im Repo).
+- Vor jeder Arbeit am Plugin die freigegebene Spec: `$CODING_COCKPIT_VAULT/25_Coding/obsidian-plugins/drawpad/_SDD/2026-11-30-stift-design.md` (Cockpit, nicht im Repo).
 - Für Messwerte und Bediengefühl des Wegwerf-Prototyps: `../stift-prototyp/` im Dach (lokales Git, nicht veröffentlicht) und die Task „Idee — Handschrift und Zeichnen mit dem Apple Pencil am iPad als eigenes Plugin“ im Dach-Cockpit.
 
 ## Memory
