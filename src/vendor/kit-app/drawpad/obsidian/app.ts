@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.159.2, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Ablauf von DrawPad (Spec § 3, 4.4, 5, 6): lädt die Einstellungen, setzt die Plugin-API v1 (`plugin.api = { version: 1, requestSketch }`), meldet Befehle, Seitenleisten-Symbol, Editor- und Dateimenü,
  *  den Knopf an der Einbettung und den Einstellungs-Tab an. Die Fläche und das Fenster sind Kit-Bausteine (`openSketchOutcome`); DrawPad trägt die Einstellungen, die Ablage und die Verdrahtung mit der Notiz.
  *
@@ -42,6 +42,8 @@ export class DrawpadApp {
   readonly api: DrawPadApi;
   private probes: ProbeWriter | null = null;
 
+  private settingTab: DrawPadSettingTab | null = null;
+
   constructor(private readonly plugin: Plugin) {
     this.app = plugin.app;
     this.api = { version: 1, requestSketch: (req) => this.requestSketch(req) };
@@ -62,10 +64,17 @@ export class DrawpadApp {
       contentMatches: carriesDrawPadMetadata,
       onClick: (file) => { void this.continueSketch(file); },
     });
-    this.plugin.addSettingTab(new DrawPadSettingTab(this.app, this.plugin, this));
+    this.settingTab = new DrawPadSettingTab(this.app, this.plugin, this);
+    this.plugin.addSettingTab(this.settingTab);
   }
 
   // ── Einstellungen ───────────────────────────────────────────────────────────────────────────────
+  /** data.json kam von außen (Sync): derselbe Prüfweg wie beim Start; abhängige Zustände und der Einstellungs-Tab ziehen nach. */
+  reloadSettings(data: Record<string, unknown>): void {
+    Object.assign(this.settings, loadSettings(data));
+    this.settingTab?.update();
+  }
+
   async saveSettings(): Promise<void> {
     await this.plugin.saveData(this.settings);
   }

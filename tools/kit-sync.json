@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.159.2"
+      "ref": "0.160.0"
     },
     "code-kit": {
-      "ref": "0.129.2"
+      "ref": "0.131.0"
     }
   },
   "targets": [
@@ -148,7 +148,9 @@
         "write-ports",
         "embed-buttons",
         "open-documents",
-        "shared-settings"
+        "shared-settings",
+        "external-settings",
+        "setting-rows"
       ],
       "rewrite": [
         [

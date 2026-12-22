@@ -1,7 +1,8 @@
-// vendored from obsidian-kit@0.159.2, src/apps/drawpad/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.160.0, src/apps/drawpad/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Einstellungs-Tab von DrawPad (Spec § 5): deklarativ über `getSettingDefinitions` (Floor 1.15.1, kein `display()`), Hilfe-Zeile und Bereiche der Kit-Übersicht. Bereiche: Stift (die fünf Regler), Eingabe
  *  (Vorhersage, Coalesced, `desynchronized`), Skizze (Papier, Finger-Einstellung als Segment-Schalter, „Startwerte wiederherstellen“ mit Bestätigung), Messung („Druckproben aufzeichnen“, Standard aus).
  *  Die Finger-Einstellung gilt nur für dieses Gerät und steht NICHT in `data.json` (`sketch-device`). */
+import { rawSettingItem } from "../../../kit-obsidian/setting-rows";
 import { PluginSettingTab, type App, type Plugin, type Setting, type SettingDefinitionItem } from "obsidian";
 import { getLang, t } from "../../../kit/i18n";
 import type { FingerSetting } from "../../../kit/sketch-view";
@@ -30,17 +31,17 @@ export class DrawPadSettingTab extends PluginSettingTab {
 
   private slider(key: NumberKey, name: string, desc: string): SettingDefinitionItem {
     const l = NUMBER_LIMITS[key];
-    return { name, desc, control: { type: "slider", key, min: l.min, max: l.max, step: l.step, displayFormat: show(key) } } as unknown as SettingDefinitionItem;
+    return rawSettingItem({ name, desc, control: { type: "slider", key, min: l.min, max: l.max, step: l.step, displayFormat: show(key) } });
   }
 
   /** Zahlenfeld statt Schieber für Regler mit mehr als etwa 20 Stufen (UI-STANDARD §8). Nativ: ein Wert außerhalb der Grenzen wird nicht gespeichert, ein leeres Feld gibt `defaultValue` (gemessen 1.15.1, Kit `settings_walker`). */
   private numberField(key: NumberKey, name: string, desc: string): SettingDefinitionItem {
     const l = NUMBER_LIMITS[key];
-    return { name, desc, control: { type: "number", key, min: l.min, max: l.max, step: l.step, defaultValue: DEFAULT_SETTINGS[key] } } as unknown as SettingDefinitionItem;
+    return rawSettingItem({ name, desc, control: { type: "number", key, min: l.min, max: l.max, step: l.step, defaultValue: DEFAULT_SETTINGS[key] } });
   }
 
   private toggle(key: BooleanKey, name: string, desc: string): SettingDefinitionItem {
-    return { name, desc, control: { type: "toggle", key } } as unknown as SettingDefinitionItem;
+    return rawSettingItem({ name, desc, control: { type: "toggle", key } });
   }
 
   private areas(): SettingsArea[] {
