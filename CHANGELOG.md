@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- README and docs: removed outdated 'not published yet' notes.
+- Internal: updated the vendored obsidian-kit and code-kit modules.
+
 ## [0.1.2] — 2026-12-17
 
 ### Fixed
