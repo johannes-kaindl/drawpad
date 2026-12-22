@@ -256,12 +256,21 @@ async function main(): Promise<void> {
         const in_ = (o, i) => b.top >= o.top - 1 && b.bottom <= o.bottom + 1 && b.left >= o.left - 1 && b.right <= o.right + 1;
         return { tag: e.tagName, ueberDemBild: in_(ir, b), imEmbed: in_(r, b), btnTop: Math.round(b.top - ir.top), btnBottomUeberBild: Math.round(b.bottom - ir.bottom) };
       `;
+      // Echter Klick: ein Obsidian-Griff (.edit-block-button, .image-resize-corner) über dem Knopf ließe ihn sichtbar, aber nicht treffbar.
+      const klickOeffnet = async (): Promise<boolean> => {
+        const traf = await clickReal(cdp, `Array.from(document.querySelectorAll(".internal-embed .okit-drawpad-embed-btn")).find((x) => x.getBoundingClientRect().width > 0)`);
+        const offen = traf && Boolean(await warteAufFenster(cdp));
+        if (offen) { await klickeKnopf("Done"); await warteBisZu(cdp); }
+        return offen;
+      };
       await oeffneNotiz(cdp, NOTIZ, "preview");
       const lese = await pollUntil<{ tag: string; ueberDemBild: boolean; imEmbed: boolean; btnTop: number; btnBottomUeberBild: number }>(cdp, messe, 8000, 300);
+      const leseKlick = lese ? await klickOeffnet() : false;
       await oeffneNotiz(cdp, NOTIZ, "source");
       const live = await pollUntil<{ tag: string; ueberDemBild: boolean; imEmbed: boolean; btnTop: number; btnBottomUeberBild: number }>(cdp, messe, 8000, 300);
+      const liveKlick = live ? await klickOeffnet() : false;
       if (!lese || !live) { record(P_C4, false, `Kein sichtbarer Knopf: Lesesicht=${q(lese)}, Live-Vorschau=${q(live)}`); return; }
-      record(P_C4, lese.ueberDemBild && live.ueberDemBild, `Lesesicht ${lese.tag}: im Bild=${lese.ueberDemBild} (Knopf-Oberkante ${lese.btnTop} px unter der Bild-Oberkante, Unterkante ${lese.btnBottomUeberBild} px unter der Bild-Unterkante); Live-Vorschau ${live.tag}: im Bild=${live.ueberDemBild} (${live.btnTop} / ${live.btnBottomUeberBild} px)`);
+      record(P_C4, lese.ueberDemBild && live.ueberDemBild && leseKlick && liveKlick, `Echter Klick öffnet: Lesesicht=${leseKlick}, Live-Vorschau=${liveKlick}. Lesesicht ${lese.tag}: im Bild=${lese.ueberDemBild} (Knopf-Oberkante ${lese.btnTop} px unter der Bild-Oberkante, Unterkante ${lese.btnBottomUeberBild} px unter der Bild-Unterkante); Live-Vorschau ${live.tag}: im Bild=${live.ueberDemBild} (${live.btnTop} / ${live.btnBottomUeberBild} px)`);
     });
 
     // B2 nach C: eine zweite Skizze, einen Strich, bis der Zwischenspeicher die Datei angelegt hat, dann Verwerfen.
