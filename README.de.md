@@ -10,8 +10,6 @@
 
 DrawPad ist für das iPad mit dem Apple Pencil gemacht und funktioniert genauso mit Grafiktablett, Maus oder Finger. Eine Skizze ist eine gewöhnliche SVG-Datei in deinem Vault. Sie steht in einer Notiz als normales Bild, jedes Plugin und jeder Browser liest sie, und Obsidian Sync überträgt sie in der Grundeinstellung. Nichts verlässt dein Gerät: Das Plugin stellt keine Netzwerkanfragen.
 
-Das Plugin ist im Bau und noch nicht veröffentlicht; die erste Veröffentlichung folgt, sobald die Zeichenfläche am iPad gemessen ist.
-
 ## Bilder
 
 Eine Skizze steht in einer Notiz als normales Bild, mit einem Stift-Knopf an der Ecke, der sie wieder öffnet.
@@ -49,7 +47,7 @@ Das Plugin lässt sich auf drei Wegen installieren.
 
 ### Über die Community-Plugins in Obsidian
 
-Sobald das Plugin den Store-Review bestanden hat: **Einstellungen → Community-Plugins → Durchsuchen**, nach *DrawPad* suchen, **Installieren**, **Aktivieren**.
+Empfohlen: **Einstellungen → Community-Plugins → Durchsuchen**, nach *DrawPad* suchen, **Installieren**, **Aktivieren**.
 
 ### Von Hand
 

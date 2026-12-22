@@ -1,6 +1,6 @@
 # DrawPad — documentation
 
-DrawPad saves sketches and handwritten notes as SVG files in your vault. It is not listed in the community plugin store yet.
+DrawPad saves sketches and handwritten notes as SVG files in your vault.
 
 ## Getting started
 

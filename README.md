@@ -10,8 +10,6 @@
 
 DrawPad is made for the iPad with the Apple Pencil, and it works the same with a graphics tablet, a mouse or a finger. A sketch is an ordinary SVG file in your vault. It sits in a note as a normal image, every plugin and every browser can read it, and Obsidian Sync transfers it in its default setting. Nothing leaves your device: the plugin makes no network requests.
 
-The plugin is under construction and not published yet; the first release follows once the drawing surface has been measured on the iPad.
-
 ## Images
 
 A sketch sits in a note as a normal image, with a pen button in its corner that opens it again.
@@ -49,7 +47,7 @@ The plugin can be installed in three ways.
 
 ### From Obsidian's Community plugins browser
 
-Once the plugin has passed the store review: **Settings → Community plugins → Browse**, search for *DrawPad*, **Install**, **Enable**.
+Recommended: **Settings → Community plugins → Browse**, search for *DrawPad*, **Install**, **Enable**.
 
 ### Manually
 
