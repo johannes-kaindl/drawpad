@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.3] — 2026-12-22
+
 ### Changed
 
 - README and docs: removed outdated 'not published yet' notes.
