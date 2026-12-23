@@ -1,3 +1,9 @@
+---
+plugin: drawpad
+bereich: internal
+summary: "Runs with npm run smoke:gui -- --port <port> against a second Obsidian instance with its own profile."
+---
+
 # GUI smoke checklist (maintainer material)
 
 Runs with `npm run smoke:gui -- --port <port>` against a second Obsidian instance with its own profile. One call with `tools/obsidian-cdp/messlauf.sh` in the parent workspace builds, sets up the staging vault, starts the instance, runs the driver and stops the instance (recipe, ports 9932 to 9934 and the explicit Obsidian 1.15.1 file in the header of `scripts/gui-smoke.ts`). The fixture vault is `fixtures/vault/` and is rebuilt by `npm run smoke:gui -- --setup`.
