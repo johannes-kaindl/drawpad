@@ -14,7 +14,7 @@ DrawPad is made for the iPad with the Apple Pencil, and it works the same with a
 
 A sketch sits in a note as a normal image, with a pen button in its corner that opens it again.
 
-<img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/embed.png" alt="A note with a short text and an embedded sketch of a house, hills, a tree and a sun; a pen button sits in the top right corner of the picture" width="820">
+<img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/embed.png" alt="A note with a short text and an embedded sketch of a house, hills, a tree and a sun; a pen button sits in a corner of the picture" width="820">
 
 On a phone the toolbar shrinks to icon buttons, with colour and line width as one button each. Click the preview for the full picture.
 
@@ -61,7 +61,7 @@ Add `johannes-kaindl/drawpad` as a beta plugin in the BRAT plugin.
 
 1. Run the command **New sketch** (or use the ribbon icon or the editor's context menu). The drawing window opens full screen.
 2. Draw. Pick the pen, the eraser, a colour and a width in the bar at the top. *Undo* and *Redo* are there too.
-3. Press **Done**. DrawPad saves the file in your attachment folder (the folder you set under Settings → Files and links) and puts the link at the cursor of the note you were in. Without an open note only the file is created.
+3. Press **Done**. DrawPad saves the file in your attachment folder (the folder you set under Settings → Files and links), or in the folder you choose for new sketches in DrawPad’s settings, and puts the link at the cursor of the note you were in. Without an open note only the file is created.
 4. **Draw on later:** tap the pen button on the embedded sketch, or use *Continue in DrawPad* in the file menu, or the command *Continue sketch …*, or put the cursor on the link and run *Continue selected sketch*.
 5. **Discard** asks first. For a new sketch it moves the file to the trash and removes the link again; for an existing one it puts the earlier state back.
 

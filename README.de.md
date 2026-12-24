@@ -14,7 +14,7 @@ DrawPad ist für das iPad mit dem Apple Pencil gemacht und funktioniert genauso 
 
 Eine Skizze steht in einer Notiz als normales Bild, mit einem Stift-Knopf an der Ecke, der sie wieder öffnet.
 
-<img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/embed.png" alt="Eine Notiz mit kurzem Text und einer eingebetteten Skizze von Haus, Hügeln, Baum und Sonne; ein Stift-Knopf sitzt oben rechts im Bild" width="820">
+<img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/embed.png" alt="Eine Notiz mit kurzem Text und einer eingebetteten Skizze von Haus, Hügeln, Baum und Sonne; ein Stift-Knopf sitzt an einer Ecke des Bilds" width="820">
 
 Am Telefon schrumpft die Leiste auf Symbolknöpfe, Farbe und Strichbreite sind je ein Knopf. Ein Klick auf die Vorschau öffnet das ganze Bild.
 
@@ -61,7 +61,7 @@ Empfohlen: **Einstellungen → Community-Plugins → Durchsuchen**, nach *DrawPa
 
 1. Den Befehl **Neue Skizze** ausführen (oder das Seitenleisten-Symbol oder das Kontextmenü des Editors nutzen). Das Zeichenfenster öffnet sich im Vollbild.
 2. Zeichnen. Stift, Radierer, Farbe und Breite stehen in der Leiste oben, dort auch *Rückgängig* und *Wiederholen*.
-3. **Fertig** drücken. DrawPad legt die Datei in deinem Anhangordner ab (der Ordner aus Einstellungen → Dateien und Links) und setzt den Link an die Cursorstelle der Notiz, in der du warst. Ohne offene Notiz entsteht nur die Datei.
+3. **Fertig** drücken. DrawPad legt die Datei in deinem Anhangordner ab (der Ordner aus Einstellungen → Dateien und Links) oder in dem Ordner, den du in den DrawPad-Einstellungen für neue Skizzen wählst, und setzt den Link an die Cursorstelle der Notiz, in der du warst. Ohne offene Notiz entsteht nur die Datei.
 4. **Später weiterzeichnen:** den Stift-Knopf an der eingebetteten Skizze antippen, oder im Dateimenü *In DrawPad weiterzeichnen* wählen, oder den Befehl *Skizze weiterzeichnen …*, oder den Cursor auf den Link setzen und *Ausgewählte Skizze weiterzeichnen* ausführen.
 5. **Verwerfen** fragt vorher. Bei einer neuen Skizze kommt die Datei in den Papierkorb und der Link wird wieder entfernt; bei einer vorhandenen kommt der frühere Stand zurück.
 

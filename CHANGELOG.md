@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Optional sketch folder for new sketches; empty keeps Obsidian’s attachment folder.
+- DrawPad settings now say when the pen on this device reports only one pressure value, so the line keeps one width.
+
 ## [0.1.3] — 2026-12-22
 
 ### Changed
