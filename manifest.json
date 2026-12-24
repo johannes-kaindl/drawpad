@@ -2,7 +2,7 @@
   "id": "drawpad",
   "name": "DrawPad",
   "version": "0.1.3",
-  "minAppVersion": "1.15.1",
+  "minAppVersion": "1.16.2",
   "description": "Sketches and handwritten notes with a pen, mouse or finger, saved as SVG in your vault, and a drawing surface for other plugins.",
   "author": "Johannes Kaindl",
   "authorUrl": "https://github.com/johannes-kaindl",

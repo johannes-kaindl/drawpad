@@ -25,7 +25,7 @@ describe("Identität", () => {
     expect(manifest.id).toBe("drawpad");
     expect(manifest.name).toBe("DrawPad");
     expect(manifest.isDesktopOnly).toBe(false);
-    expect(manifest.minAppVersion).toBe("1.15.1");
+    expect(manifest.minAppVersion).toBe("1.16.2");
     expect(manifest.author).toBe("Johannes Kaindl");
   });
   it("package.json folgt dem Manifest und der Lizenz", () => {

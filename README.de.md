@@ -4,7 +4,7 @@
 
 **Skizzen und kurze Handnotizen mit Stift, Finger oder Maus, als eine SVG-Datei in deinem Vault, und eine Zeichenfläche, die andere Plugins anfordern können.**
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.15.1%2B%20%C2%B7%20Desktop%20%26%20Mobil-7c3aed)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.16.2%2B%20%C2%B7%20Desktop%20%26%20Mobil-7c3aed)
 
 <p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/hero.png" alt="Eine Skizze mit Haus, Hügeln, Baum und Sonne im DrawPad-Fenster; die Leiste darüber bietet Stift, Radierer, drei Farben, drei Strichbreiten, Rückgängig, Wiederholen, Fertig und Verwerfen" width="820"></p>
 
@@ -37,7 +37,7 @@ Der Einstellungs-Tab, ganz. Ein Klick auf die Vorschau öffnet das ganze Bild.
 
 ## Voraussetzungen
 
-- **Obsidian 1.15.1+**, Desktop und Mobil.
+- **Obsidian 1.16.2+**, Desktop und Mobil.
 - Sonst nichts. Das Plugin stellt keine Netzwerkanfragen und braucht kein Konto.
 - Für das beste Ergebnis am iPad *Scribble* für den Pencil ausschalten (siehe *Pencil, Finger und Maus*).
 

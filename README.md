@@ -4,7 +4,7 @@
 
 **Sketches and short handwritten notes with a pen, a finger or the mouse, saved as one SVG file in your vault, and a drawing surface that other plugins can ask for.**
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.15.1%2B%20%C2%B7%20desktop%20%26%20mobile-7c3aed)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.16.2%2B%20%C2%B7%20desktop%20%26%20mobile-7c3aed)
 
 <p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/hero.png" alt="A sketch of a house, hills, a tree and a sun, drawn in the DrawPad window; the toolbar above offers pen, eraser, three colours, three line widths, undo, redo, Done and Discard" width="820"></p>
 
@@ -37,7 +37,7 @@ The settings tab, in full. Click the preview for the full picture.
 
 ## Requirements
 
-- **Obsidian 1.15.1+**, desktop and mobile.
+- **Obsidian 1.16.2+**, desktop and mobile.
 - Nothing else. The plugin makes no network requests and needs no account.
 - For the best result on the iPad, turn off *Scribble* for the pencil (see *Pencil, finger and mouse*).
 

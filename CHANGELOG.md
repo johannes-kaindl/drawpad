@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+
+
 ### Added
 
 - Optional sketch folder for new sketches; empty keeps Obsidian’s attachment folder.
