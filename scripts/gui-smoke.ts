@@ -67,9 +67,11 @@ const PUNKTE = [
   "E1 Stift zeichnet mit Druck (CDP, kein Gerät)",
   "E2 Finger zeichnet vor dem ersten Stift, danach verschiebt er (CDP, kein Gerät)",
   "D3 Einstellungen: Mindestabstand ist ein Zahlenfeld, ein Wert außerhalb der Grenzen ändert nichts",
+  "E3 Stift mit nur einem Druckwert: die Einstellungen sagen es (CDP, kein Gerät)",
+  "D4 Skizzen-Ordner: leer legt im Anhangordner ab, gesetzt im genannten Ordner",
 ] as const;
 
-const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4, P_E1, P_E2, P_D3] = PUNKTE;
+const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4, P_E1, P_E2, P_D3, P_E3, P_D4] = PUNKTE;
 
 const bilanz = createBilanz({ punkte: PUNKTE });
 const { record, unmeasured } = bilanz;
@@ -405,6 +407,93 @@ async function main(): Promise<void> {
         await gib("0.5").catch(() => undefined);
         if (!alsModal) { await fenster.evaluate("window.close(); return true;").catch(() => undefined); fenster.close(); }
         await schliesseEinstellungen(cdp).catch(() => undefined);
+      }
+    });
+
+    // --- Welle 50 · fester Druckwert und Skizzen-Ordner -------------------------------------
+    console.log("F · Fester Druck und Skizzen-Ordner");
+    const bilderOrdner = parseArgs(process.argv.slice(2)).value("bilder");
+    const druckHinweise = async (bildName: string | null): Promise<string[]> => {
+      await cdp.evaluate(`app.setting.open(); await new Promise((r) => setTimeout(r, 500)); app.setting.openTabById(${q(PLUGIN_ID)}); await new Promise((r) => setTimeout(r, 1200)); return true;`);
+      const alsModal = await cdp.evaluate<boolean>(`return Boolean(document.querySelector(".modal.mod-settings"));`);
+      const fenster = alsModal ? cdp : await attachTo("settings", port, REPO_NAME);
+      if (!fenster) throw new Error("Kein Einstellungen-Fenster gefunden");
+      try {
+        const texte = await fenster.evaluate<string[]>(`
+          const root = document.querySelector(".vertical-tab-content") ?? document;
+          const pen = Array.from(root.querySelectorAll(".setting-item")).find((i) => /^pen$/i.test((i.querySelector(".setting-item-name")?.textContent ?? "").trim()));
+          if (pen) { (pen.querySelector(".setting-item-info") ?? pen).click(); await new Promise((r) => setTimeout(r, 1000)); }
+          return ["Pressure influence", "Pressure curve"].map((n) => {
+            const z = Array.from(document.querySelectorAll(".setting-item")).find((i) => (i.querySelector(".setting-item-name")?.textContent ?? "").trim() === n);
+            return (z?.querySelector(".setting-item-description")?.textContent ?? "").trim();
+          });
+        `);
+        if (bildName !== null && bilderOrdner) { mkdirSync(bilderOrdner, { recursive: true }); writeFileSync(join(bilderOrdner, bildName), await capture(fenster, undefined, 1, { sichtbarPruefen: false })); }
+        return texte;
+      } finally {
+        if (!alsModal) { await fenster.evaluate("window.close(); return true;").catch(() => undefined); fenster.close(); }
+        await schliesseEinstellungen(cdp).catch(() => undefined);
+      }
+    };
+    const stiftFest = async (box: { x: number; y: number; width: number; height: number }, v: number): Promise<void> => {
+      const at = (i: number): { x: number; y: number } => ({ x: Math.round(box.x + box.width * (0.2 + i * 0.05)), y: Math.round(box.y + box.height * v) });
+      const stift = { pointerType: "pen" as const, force: 0.24 };
+      await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", ...at(0), button: "left", buttons: 1, clickCount: 1, ...stift });
+      for (let i = 1; i <= 10; i++) { await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at(i), button: "left", buttons: 1, ...stift }); await new Promise((r) => setTimeout(r, 16)); }
+      await cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...at(10), button: "left", buttons: 0, clickCount: 1, pointerType: "pen", force: 0 });
+      await new Promise((r) => setTimeout(r, 150));
+    };
+
+    await bilanz.punkt(P_E3, async () => {
+      await raeumeAuf();
+      await cdp.evaluate(`app.saveLocalStorage("drawpad-pressure", null); app.saveLocalStorage("drawpad-pen-seen", null); return true;`);
+      try {
+        const ohne = await druckHinweise(null);
+        await oeffneNotiz(cdp, NOTIZ, "source");
+        await cdp.evaluate(`app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
+        const box = await warteAufFenster(cdp);
+        if (!box) { record(P_E3, false, "Das Skizzen-Fenster öffnete sich nicht"); return; }
+        for (let n = 0; n < 6; n++) await stiftFest(box, 0.2 + n * 0.11);
+        await klickeKnopf("Done");
+        await warteBisZu(cdp);
+        const gemerkt = await cdp.evaluate<string>(`return JSON.stringify(app.loadLocalStorage("drawpad-pressure"));`);
+        const mit = await druckHinweise("drawpad-druck-fest.png");
+        const hat = (t: string): boolean => /only one pressure value/.test(t);
+        record(P_E3, ohne.length === 2 && !ohne.some(hat) && mit.every(hat), `gemerkt ${gemerkt} · vorher Hinweis ${ohne.filter(hat).length}/2 · danach ${mit.filter(hat).length}/2: ${q(mit[0])}`);
+      } finally {
+        await cdp.evaluate(`app.saveLocalStorage("drawpad-pressure", null); app.saveLocalStorage("drawpad-pen-seen", null); return true;`);
+        await raeumeAuf();
+      }
+    });
+
+    await bilanz.punkt(P_D4, async () => {
+      const anhangWar = await cdp.evaluate<string>(`const v = app.vault.getConfig("attachmentFolderPath") ?? "/"; app.vault.setConfig("attachmentFolderPath", "Attachments"); return v;`);
+      const setzeOrdner = (folder: string): Promise<boolean> => cdp.evaluate<boolean>(`
+        const pl = app.plugins.plugins[${q(PLUGIN_ID)}];
+        await pl.saveData({ ...(await pl.loadData() ?? {}), folder: ${q(folder)} });
+        await app.plugins.disablePlugin(${q(PLUGIN_ID)}); await app.plugins.enablePlugin(${q(PLUGIN_ID)});
+        return true;
+      `);
+      const skizziere = async (folder: string): Promise<string[]> => {
+        await raeumeAuf();
+        await setzeOrdner(folder);
+        await oeffneNotiz(cdp, NOTIZ, "source");
+        await cdp.evaluate(`app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
+        const box = await warteAufFenster(cdp);
+        if (!box) return [];
+        await zeichne(cdp, box, strich);
+        await klickeKnopf("Done");
+        await warteBisZu(cdp);
+        return (await pollUntil<string[]>(cdp, `const s = app.vault.getFiles().filter((f) => f.extension === "svg").map((f) => f.path); return s.length ? s : null;`, 8000, 300)) ?? [];
+      };
+      try {
+        const leer = await skizziere("");
+        const gesetzt = await skizziere("Skizzen");
+        record(P_D4, leer.length === 1 && (leer[0] ?? "").startsWith("Attachments/") && gesetzt.length === 1 && (gesetzt[0] ?? "").startsWith("Skizzen/"),
+          `leer → ${q(leer)} · „Skizzen“ → ${q(gesetzt)}`);
+      } finally {
+        await setzeOrdner("").catch(() => undefined);
+        await cdp.evaluate(`app.vault.setConfig("attachmentFolderPath", ${q(anhangWar)}); return true;`);
       }
     });
 
