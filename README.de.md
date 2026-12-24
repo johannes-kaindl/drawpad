@@ -14,7 +14,7 @@ DrawPad ist für das iPad mit dem Apple Pencil gemacht und funktioniert genauso 
 
 Eine Skizze steht in einer Notiz als normales Bild, mit einem Stift-Knopf an der Ecke, der sie wieder öffnet.
 
-<img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/embed.png" alt="Eine Notiz mit kurzem Text und einer eingebetteten Skizze von Haus, Hügeln, Baum und Sonne; ein Stift-Knopf sitzt an einer Ecke des Bilds" width="820">
+<img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/embed.png" alt="Eine Notiz mit kurzem Text und einer eingebetteten Skizze von Haus, Hügeln, Baum und Sonne; ein Stift-Knopf sitzt unten links im Bild" width="820">
 
 Am Telefon schrumpft die Leiste auf Symbolknöpfe, Farbe und Strichbreite sind je ein Knopf. Ein Klick auf die Vorschau öffnet das ganze Bild.
 
@@ -22,7 +22,7 @@ Am Telefon schrumpft die Leiste auf Symbolknöpfe, Farbe und Strichbreite sind j
 
 Der Einstellungs-Tab, ganz. Ein Klick auf die Vorschau öffnet das ganze Bild.
 
-<a href="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/thumbs/settings.png" alt="Der Einstellungs-Tab von DrawPad von der Hilfe-Zeile bis zum Bereich Messung: Regler für den Stift, Schalter für die Eingabe, Papier, Finger-Einstellung, Startwerte wiederherstellen und die Option, Druckproben aufzuzeichnen" width="380"></a>
+<a href="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/thumbs/settings.png" alt="Der Einstellungs-Tab von DrawPad von der Hilfe-Zeile bis zum Ordner für Skizzen: Regler für den Stift, Schalter für die Eingabe, Papier, Finger-Einstellung, Startwerte wiederherstellen, die Option, Druckproben aufzuzeichnen, und der Ordner für Skizzen" width="380"></a>
 
 ## Features
 

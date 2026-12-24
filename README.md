@@ -14,7 +14,7 @@ DrawPad is made for the iPad with the Apple Pencil, and it works the same with a
 
 A sketch sits in a note as a normal image, with a pen button in its corner that opens it again.
 
-<img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/embed.png" alt="A note with a short text and an embedded sketch of a house, hills, a tree and a sun; a pen button sits in a corner of the picture" width="820">
+<img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/embed.png" alt="A note with a short text and an embedded sketch of a house, hills, a tree and a sun; a pen button sits in the bottom left corner of the picture" width="820">
 
 On a phone the toolbar shrinks to icon buttons, with colour and line width as one button each. Click the preview for the full picture.
 
@@ -22,7 +22,7 @@ On a phone the toolbar shrinks to icon buttons, with colour and line width as on
 
 The settings tab, in full. Click the preview for the full picture.
 
-<a href="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/thumbs/settings.png" alt="The DrawPad settings tab from the help row to the measurement area: pen sliders, input toggles, paper, finger setting, restore defaults and the option to record pressure samples" width="380"></a>
+<a href="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/settings.png"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/thumbs/settings.png" alt="The DrawPad settings tab from the help row to the sketch folder: pen sliders, input toggles, paper, finger setting, restore defaults, the option to record pressure samples and the sketch folder" width="380"></a>
 
 ## Features
 
