@@ -1,8 +1,9 @@
-// vendored from obsidian-kit@0.160.0, src/apps/drawpad/core/probes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/drawpad/core/probes.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Druckproben (Messung, Spec § 5 und Etappe 5): je Strich die Druckreihe, die Zeigerart, die Zahl der Coalesced-Ereignisse je Ereignis und die Dauer; KEINE Koordinaten (keine Handschrift in Messdaten).
  *  Die Datei liegt im Plugin-Ordner und heißt `druckproben-<Gerät>-<Datum>.json`; sie wird je Tag und Gerät fortgeschrieben. Rein: Form der Datei und Name; das Schreiben tut die Hülle. */
 
 import { localDate } from "../../../kit/local-stamp";
+import { isFiniteNumber } from "../../../kit/read-value";
 
 export const PROBE_FORMAT = "drawpad-probes/1";
 
@@ -25,14 +26,12 @@ export function probeFileName(device: string, now: Date): string {
   return `druckproben-${word}-${localDate(now)}.json`;
 }
 
-const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
-
 /** Nimmt nur an, was die Form einer Probe hat; Koordinaten oder andere Felder fallen weg. */
 export function cleanSample(x: unknown): ProbeSample | null {
   if (x === null || typeof x !== "object") return null;
   const o = x as Record<string, unknown>;
-  if (typeof o.pointerType !== "string" || !finite(o.durationMs) || !Array.isArray(o.rawPressure) || !Array.isArray(o.coalescedPerEvent)) return null;
-  return { pointerType: o.pointerType, rawPressure: o.rawPressure.filter(finite), coalescedPerEvent: o.coalescedPerEvent.filter(finite), durationMs: o.durationMs };
+  if (typeof o.pointerType !== "string" || !isFiniteNumber(o.durationMs) || !Array.isArray(o.rawPressure) || !Array.isArray(o.coalescedPerEvent)) return null;
+  return { pointerType: o.pointerType, rawPressure: o.rawPressure.filter(isFiniteNumber), coalescedPerEvent: o.coalescedPerEvent.filter(isFiniteNumber), durationMs: o.durationMs };
 }
 
 /** Liest eine vorhandene Datei (Text); ist sie unlesbar oder fremd, beginnt eine neue (die alte wird nie überschrieben, ohne dass der Aufrufer sie vorher gelesen hat). */

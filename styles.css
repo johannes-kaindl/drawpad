@@ -133,3 +133,6 @@ span.internal-embed.okit-drawpad-embed { display: inline-block; max-width: 100%;
 .okit-status.is-checking .okit-status-icon svg { animation: okit-status-spin 1.2s linear infinite; }
 @keyframes okit-status-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .okit-status.is-checking .okit-status-icon svg { animation: none; } }
+/* Kit: MODAL_TITLE_CSS (src/obsidian/confirm.ts). */
+body:not(.is-phone) .okit-titled-modal .modal-title { padding-inline-end: var(--size-4-8); }
+body.is-phone .okit-titled-modal .modal-title { padding-inline: var(--size-4-16); white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }

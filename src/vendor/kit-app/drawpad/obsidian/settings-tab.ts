@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/drawpad/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/drawpad/obsidian/settings-tab.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Einstellungs-Tab von DrawPad (Spec § 5): deklarativ über `getSettingDefinitions` (Floor 1.15.1, kein `display()`), Hilfe-Zeile und Bereiche der Kit-Übersicht. Bereiche: Stift (die fünf Regler), Eingabe
  *  (Vorhersage, Coalesced, `desynchronized`), Skizze (Papier, Finger-Einstellung als Segment-Schalter, „Startwerte wiederherstellen“ mit Bestätigung), Messung („Druckproben aufzeichnen“, Standard aus).
  *  Die Finger-Einstellung gilt nur für dieses Gerät und steht NICHT in `data.json` (`sketch-device`). */
@@ -44,6 +44,12 @@ export class DrawPadSettingTab extends PluginSettingTab {
     return rawSettingItem({ name, desc, control: { type: "toggle", key } });
   }
 
+  /** Meldet der Stift dieses Geräts nur einen Druckwert, sagt die Beschreibung, dass die Linie gleich breit bleibt. */
+  private pressureDesc(desc: string): string {
+    const value = this.host.constantPressure;
+    return value === null ? desc : `${desc} ${t("set.pressureConstant", new Intl.NumberFormat(getLang(), { maximumFractionDigits: 3 }).format(value))}`;
+  }
+
   private areas(): SettingsArea[] {
     return [
       {
@@ -52,8 +58,8 @@ export class DrawPadSettingTab extends PluginSettingTab {
         items: [
           this.slider("strokeWidth", t("set.strokeWidth"), t("set.strokeWidthDesc")),
           this.slider("smoothing", t("set.smoothing"), t("set.smoothingDesc")),
-          this.slider("pressureInfluence", t("set.pressureInfluence"), t("set.pressureInfluenceDesc")),
-          this.slider("pressureExponent", t("set.pressureExponent"), t("set.pressureExponentDesc")),
+          this.slider("pressureInfluence", t("set.pressureInfluence"), this.pressureDesc(t("set.pressureInfluenceDesc"))),
+          this.slider("pressureExponent", t("set.pressureExponent"), this.pressureDesc(t("set.pressureExponentDesc"))),
           this.numberField("minDistance", t("set.minDistance"), t("set.minDistanceDesc", String(NUMBER_LIMITS.minDistance.min), String(NUMBER_LIMITS.minDistance.max))),
         ],
       },
@@ -72,6 +78,10 @@ export class DrawPadSettingTab extends PluginSettingTab {
           { name: t("set.finger"), desc: `${t("set.fingerDesc")} ${t("set.fingerAutoDesc")}`, render: (st: Setting) => { this.renderFinger(st); } },
           { name: t("set.reset"), desc: t("set.resetDesc"), render: (st: Setting) => { this.renderReset(st); } },
         ],
+      },
+      {
+        kind: "storage",
+        items: [rawSettingItem({ name: t("set.folder"), desc: t("set.folderDesc"), control: { type: "folder", key: "folder", placeholder: t("set.folderPlaceholder") } })],
       },
       {
         kind: "fach", name: t("group.measure"), desc: t("area.measureDesc"),
@@ -113,7 +123,7 @@ export class DrawPadSettingTab extends PluginSettingTab {
   }
 
   async setControlValue(key: string, value: unknown): Promise<void> {
-    if (!(NUMBER_KEYS as string[]).includes(key) && !(BOOLEAN_KEYS as readonly string[]).includes(key)) return;
+    if (key !== "folder" && !(NUMBER_KEYS as string[]).includes(key) && !(BOOLEAN_KEYS as readonly string[]).includes(key)) return;
     await this.host.setSetting(key as keyof DrawPadSettings, value);
   }
 }

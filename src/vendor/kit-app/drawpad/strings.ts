@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/drawpad/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/drawpad/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Texte von DrawPad (UI-STANDARD §10): EN kanonisch, DE vollständig. Die Hilfe-Zeile der Einstellungen trägt das Kit (`helpSettingDefinitionFor`), hier stehen nur die Schlüssel der App; die Texte der Zeichenfläche
  *  und des Skizzen-Fensters stehen im Kit (`sketch-strings`). Die Schlüsselmengen prüft `tests/apps/drawpad/strings.test.ts`. */
 
@@ -27,6 +27,7 @@ export const DRAWPAD_STRINGS_EN: Record<string, string> = {
   "set.pressureInfluenceDesc": "How much pressure changes the width. 0 draws a line of constant width.",
   "set.pressureExponent": "Pressure curve",
   "set.pressureExponentDesc": "Shape of the pressure response. 1 is linear, above 1 needs more pressure for a wide line, below 1 less.",
+  "set.pressureConstant": "On this device the pen has reported only one pressure value ({0}) in the last strokes, so a line keeps one width; this setting can only change how wide that is.",
   "set.minDistance": "Minimum point distance",
   "set.minDistanceDesc": "Points closer than this are skipped. A larger value gives a smoother line and a smaller file. From {0} to {1} world points.",
   "group.input": "Input",
@@ -54,6 +55,9 @@ export const DRAWPAD_STRINGS_EN: Record<string, string> = {
   "set.resetMessage": "All pen settings go back to their starting values.",
   "set.resetConfirm": "Restore",
   "set.resetCancel": "Cancel",
+  "set.folder": "Sketch folder",
+  "set.folderDesc": "Folder for new sketches. Empty: the attachment folder set in Obsidian. A sketch you continue stays where it is.",
+  "set.folderPlaceholder": "Obsidian attachment folder",
   "group.measure": "Measurement",
   "area.measureDesc": "Record pressure samples",
   "set.recordPressure": "Record pressure samples",
@@ -63,7 +67,7 @@ export const DRAWPAD_STRINGS_EN: Record<string, string> = {
 export const DRAWPAD_STRINGS_DE: Record<string, string> = {
   "plugin.name": "DrawPad",
   "cmd.new": "Neue Skizze",
-  "cmd.continue": "Skizze weiterzeichnen …",
+  "cmd.continue": "Skizze weiterzeichnen…",
   "cmd.continueSelected": "Ausgewählte Skizze weiterzeichnen",
   "menu.continue": "In DrawPad weiterzeichnen",
   "embed.continue": "Skizze in DrawPad weiterzeichnen",
@@ -85,6 +89,7 @@ export const DRAWPAD_STRINGS_DE: Record<string, string> = {
   "set.pressureInfluenceDesc": "Wie stark der Druck die Breite verändert. 0 zeichnet eine Linie gleicher Breite.",
   "set.pressureExponent": "Druckkurve",
   "set.pressureExponentDesc": "Form der Druckantwort. 1 ist linear, über 1 braucht es mehr Druck für eine breite Linie, darunter weniger.",
+  "set.pressureConstant": "Auf diesem Gerät hat der Stift in den letzten Strichen nur einen Druckwert gemeldet ({0}); die Linie bleibt deshalb gleich breit, diese Einstellung kann nur diese eine Breite ändern.",
   "set.minDistance": "Mindestabstand der Punkte",
   "set.minDistanceDesc": "Punkte, die näher beieinander liegen, werden übersprungen. Ein größerer Wert gibt eine glattere Linie und eine kleinere Datei. Von {0} bis {1} Weltpunkten.",
   "group.input": "Eingabe",
@@ -112,6 +117,9 @@ export const DRAWPAD_STRINGS_DE: Record<string, string> = {
   "set.resetMessage": "Alle Stift-Einstellungen gehen auf ihre Startwerte zurück.",
   "set.resetConfirm": "Wiederherstellen",
   "set.resetCancel": "Abbrechen",
+  "set.folder": "Skizzen-Ordner",
+  "set.folderDesc": "Ordner für neue Skizzen. Leer: der in Obsidian eingestellte Anhangordner. Eine weitergezeichnete Skizze bleibt, wo sie ist.",
+  "set.folderPlaceholder": "Anhangordner von Obsidian",
   "group.measure": "Messung",
   "area.measureDesc": "Druckproben aufzeichnen",
   "set.recordPressure": "Druckproben aufzeichnen",

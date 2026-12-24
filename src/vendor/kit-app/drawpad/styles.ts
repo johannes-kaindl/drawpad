@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/drawpad/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/drawpad/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Das Stylesheet von DrawPad ('DRAWPAD_CSS'): die Regeln des Knopfs an der Einbettung und, wortgleich, jede Kit-Konstante '*_CSS', die die Importmenge von 'index.ts' erreicht (Fläche und Fenster der Skizze, Segment-Schalter, Einstellungs-Übersicht und was sie nach sich zieht).
  *  Das Plugin kopiert den Text in seine 'styles.css'; 'tests/apps/app-css-closure.test.ts' hält die Kit-Blöcke gegen die Konstanten (ändert sich eine, wird er rot, dann neu erzeugen). Die Konstante bleibt ein reines Literal ('tests/kit-css-literal.test.ts'). */
 export const DRAWPAD_CSS = `/* DrawPad — eigenes Stylesheet (Präfix okit-drawpad-). Nur Theme-Variablen, keine Vorrang-Markierung (UI-STANDARD §3). */
@@ -133,4 +133,7 @@ span.internal-embed.okit-drawpad-embed { display: inline-block; max-width: 100%;
 .okit-status.is-checking .okit-status-icon svg { animation: okit-status-spin 1.2s linear infinite; }
 @keyframes okit-status-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .okit-status.is-checking .okit-status-icon svg { animation: none; } }
+/* Kit: MODAL_TITLE_CSS (src/obsidian/confirm.ts). */
+body:not(.is-phone) .okit-titled-modal .modal-title { padding-inline-end: var(--size-4-8); }
+body.is-phone .okit-titled-modal .modal-title { padding-inline: var(--size-4-16); white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
 `;

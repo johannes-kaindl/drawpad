@@ -1,8 +1,9 @@
-// vendored from obsidian-kit@0.160.0, src/apps/drawpad/core/settings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/drawpad/core/settings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Einstellungen von DrawPad (Spec § 4.1 und § 5): die Startwerte des iPad-Laufs vom 2026-11-28 („die Starteinstellungen waren super“), Grenzen je Regler und die Prüfung beim Laden.
  *  Gespeichert wird nur, was über Sync geteilt werden darf. Die Finger-Einstellung und alles, was ein einzelnes Gerät betrifft (Stift gesehen, Druckobergrenze), liegen gerätelokal (`obsidian-kit` `sketch-device`):
  *  über Sync geteilte Werte machten das iPhone zum iPad (Spec § 4.3). */
 import { check, isPlainObject, validateSettings } from "../../../kit/settings_schema";
+import { canonVaultDir } from "../../../kit/vault-path";
 
 export interface DrawPadSettings {
   /** Strichbreite beim Öffnen (Weltpunkte); die Leiste wählt danach unter Dünn, Mittel und Dick. */
@@ -25,6 +26,8 @@ export interface DrawPadSettings {
   paper: boolean;
   /** Messung: je Strich Druckreihe und Zählwerte in eine Datei im Plugin-Ordner schreiben (keine Koordinaten). */
   recordPressure: boolean;
+  /** Ordner für neue Skizzen (Vault-Pfad); leer: der Anhangordner, den Obsidian für die Notiz bestimmt. */
+  folder: string;
 }
 
 export const DEFAULT_SETTINGS: Readonly<DrawPadSettings> = Object.freeze({
@@ -38,10 +41,11 @@ export const DEFAULT_SETTINGS: Readonly<DrawPadSettings> = Object.freeze({
   desynchronized: true,
   paper: true,
   recordPressure: false,
+  folder: "",
 });
 
 export type NumberKey = "strokeWidth" | "smoothing" | "pressureInfluence" | "pressureExponent" | "minDistance";
-export type BooleanKey = Exclude<keyof DrawPadSettings, NumberKey>;
+export type BooleanKey = Exclude<keyof DrawPadSettings, NumberKey | "folder">;
 
 /** Grenzen und Schrittweite der Regler (Grenzen inklusive). */
 export const NUMBER_LIMITS: Readonly<Record<NumberKey, { min: number; max: number; step: number }>> = Object.freeze({
@@ -59,7 +63,9 @@ const inLimits = (key: NumberKey) => check<number>((x) => typeof x === "number" 
 export function loadSettings(raw: unknown): DrawPadSettings {
   const rules: Record<string, unknown> = {};
   for (const k of NUMBER_KEYS) rules[k] = inLimits(k);
-  return validateSettings({ ...DEFAULT_SETTINGS }, isPlainObject(raw) ? raw : {}, rules as never);
+  rules.folder = check<string>((x) => typeof x === "string");
+  const loaded = validateSettings({ ...DEFAULT_SETTINGS }, isPlainObject(raw) ? raw : {}, rules as never);
+  return { ...loaded, folder: canonVaultDir(loaded.folder) };
 }
 
 /** Setzt ein Feld, wenn der Wert zu ihm passt; sonst bleibt alles wie es war. */
@@ -69,12 +75,13 @@ export function withSetting(s: DrawPadSettings, key: keyof DrawPadSettings, valu
     const { min, max } = NUMBER_LIMITS[k];
     return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? { ...s, [k]: value } : s;
   }
+  if (key === "folder") return typeof value === "string" ? { ...s, folder: canonVaultDir(value.trim()) } : s;
   return typeof value === "boolean" ? { ...s, [key]: value } : s;
 }
 
-/** Die Startwerte; „Messung“ (`recordPressure`) bleibt, wie sie ist: sie ist keine Stift-Einstellung, und ein Zurücksetzen soll keine laufende Messung beenden. */
+/** Die Startwerte; „Messung“ (`recordPressure`) und der Skizzen-Ordner bleiben, wie sie sind: sie sind keine Stift-Einstellungen, und ein Zurücksetzen soll keine laufende Messung beenden und keine Ablage verschieben. */
 export function resetSettings(s: DrawPadSettings): DrawPadSettings {
-  return { ...DEFAULT_SETTINGS, recordPressure: s.recordPressure };
+  return { ...DEFAULT_SETTINGS, recordPressure: s.recordPressure, folder: s.folder };
 }
 
 /** Was die Fläche aus den Einstellungen bekommt (Typen der Kit-Fläche, hier als Form beschrieben, damit `core/` ohne `obsidian` bleibt). */

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.160.0, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.164.3, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Ablauf von DrawPad (Spec § 3, 4.4, 5, 6): lädt die Einstellungen, setzt die Plugin-API v1 (`plugin.api = { version: 1, requestSketch }`), meldet Befehle, Seitenleisten-Symbol, Editor- und Dateimenü,
  *  den Knopf an der Einbettung und den Einstellungs-Tab an. Die Fläche und das Fenster sind Kit-Bausteine (`openSketchOutcome`); DrawPad trägt die Einstellungen, die Ablage und die Verdrahtung mit der Notiz.
  *
@@ -22,10 +22,14 @@ import { carriesDrawPadMetadata } from "../../../kit/sketch-svg";
 import { occursOnce, replaceOnce } from "../../../kit/replace-span";
 import { installEmbedButtons } from "../../../kit-obsidian/embed-buttons";
 import { ProbeWriter } from "./probe-writer";
+import { constantPressure, observePressure, parsePressureSeen, type PressureSeen } from "../core/pressure";
 import { DrawPadSettingTab } from "./settings-tab";
 
 /** Die Notiz, in die eine neue Skizze verlinkt wird: Datei, Cursorstelle, Editor (falls noch offen). */
 interface NoteTarget { file: TFile; pos: EditorPosition; editor: Editor }
+
+/** Gerätelokal (wie `sketch-device`): ob der Stift dieses Geräts nur einen Druckwert meldet, hängt am Gerät, nicht am Vault. */
+const PRESSURE_KEY = "drawpad-pressure";
 
 function platformLabel(): string {
   if (Platform.isIosApp) return Platform.isTablet ? "ipad" : "iphone";
@@ -95,6 +99,22 @@ export class DrawpadApp {
   /** Die Finger-Einstellung dieses Geräts (nicht in `data.json`). */
   get finger(): ReturnType<typeof loadSketchDevice>["finger"] { return loadSketchDevice(this.app).finger; }
   setFinger(finger: ReturnType<typeof loadSketchDevice>["finger"]): void { saveSketchDevice(this.app, { finger }); }
+
+  /** Der eine Druckwert, den der Stift dieses Geräts meldet, sonst `null` (die Einstellungen zeigen dann einen Hinweis). */
+  get constantPressure(): number | null { return constantPressure(this.pressureSeen()); }
+
+  /** Ein Gerätespeicher, der nicht liest, darf den Einstellungs-Tab nicht brechen: dann gibt es keinen Hinweis. */
+  private pressureSeen(): PressureSeen {
+    try { return parsePressureSeen(this.app.loadLocalStorage(PRESSURE_KEY)); } catch { return parsePressureSeen(null); }
+  }
+
+  private watchPressure(stroke: { pointerType: string; rawPressure: readonly number[] }): void {
+    const before = this.pressureSeen();
+    const next = observePressure(before, stroke);
+    if (next === before) return;
+    this.app.saveLocalStorage(PRESSURE_KEY, next);
+    if ((constantPressure(next) === null) !== (constantPressure(before) === null)) this.settingTab?.update();
+  }
 
   /** Name der Datei der Druckproben, soweit sie angelegt wird; die Einstellungs-Beschreibung nennt ihn. */
   probeFileHint(): string { return "druckproben-<…>.json"; }
@@ -217,8 +237,9 @@ export class DrawpadApp {
       input: s.input,
       style: s.style,
       ...(s.paper === null ? { paper: null } : {}),
+      ...(this.settings.folder !== "" ? { folder: this.settings.folder } : {}),
       ...hooks,
-      ...(probe !== null ? { onRawStroke: (sample) => { void probe.add(sample); } } : {}),
+      onRawStroke: (sample) => { this.watchPressure(sample); if (probe !== null) void probe.add(sample); },
     };
     return openSketchOutcome(this.app, opts);
   }
