@@ -15,3 +15,6 @@ node_modules/
 # Wegwerf-Artefakte der Treiber (npm run smoke:gui / shots)
 .gui-smoke.mjs
 .shots.mjs
+.listing.mjs
+# Store-Aufnahmen (npm run listing), Rohmaterial fuer clipwerk
+out/

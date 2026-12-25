@@ -12,6 +12,7 @@
  *     && ../../tools/obsidian-cdp/messlauf.sh
  *
  *   npm run shots -- --list              Vertrag anzeigen
+ *   npm run shots -- --setup             Staging-Vault aus `fixtures/vault` bauen (braucht STAGING_VAULTS_DIR)
  *   npm run shots -- --port <p> [--only hero.png] [--out docs/images]
  */
 import { mkdirSync } from "node:fs";
@@ -21,6 +22,7 @@ import { cwd } from "node:process";
 import { parseArgs, runDriver } from "../../../tools/obsidian-cdp/bilanz.js";
 import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireUntil, requireVisible, schliesseEinstellungen, type Cdp } from "../../../tools/obsidian-cdp/cdp.js";
 import { boxOf, capture, setWindowSize, writeShot, type Rect, type ShotOptions } from "../../../tools/obsidian-cdp/shot.js";
+import { buildVault, stagingVaultDir } from "../../../tools/obsidian-cdp/vault.js";
 import { lehneLaunchAb } from "../../../tools/obsidian-cdp/zweitinstanz.js";
 import { bogen, oeffneNotiz, svgDateien, warteAufFenster, warteBisZu, zeichne, type Box, type Spur } from "./sketch-input.js";
 
@@ -124,6 +126,11 @@ async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   lehneLaunchAb(args, REPO_NAME);
   if (args.has("list")) { for (const m of MOTIVE) console.log(`${m.datei}  [${m.klasse}]  ${m.zeigt}`); return; }
+  // Staging-Vault aus dem Fixture bauen (ohne Obsidian): derselbe Aufbau wie beim GUI-Smoke, von dort startet auch `listing.ts`.
+  if (args.has("setup")) {
+    for (const z of buildVault({ repoRoot: cwd(), vaultDir: stagingVaultDir(REPO_NAME), fixtureDir: join(cwd(), "fixtures/vault"), pluginId: PLUGIN_ID })) console.log(z);
+    return;
+  }
   const portArg = args.value("port");
   if (!portArg || !Number.isInteger(Number(portArg))) throw new Error("--port <Port> ist Pflicht (Zweitinstanz) — kein Standardport.");
   const port = Number(portArg);
