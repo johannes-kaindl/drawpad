@@ -45,7 +45,7 @@ sh tools/sync-kit.sh   # Kit-Vendoring über das Dach-Werkzeug (Konfiguration: t
 - **`messlauf.sh` nimmt `REPO` als Ordnername unter obsidian-plugins.** In einem Arbeitsbaum ist das dessen Ordner (`drawpad-w45-…`), der Staging-Vault heißt trotzdem `drawpad`: `REPO=<Ordner> VAULT=drawpad`. Mit `REPO=drawpad` baut das Skript den Hauptcheckout und meldet „Build rot“.
 - **Stift und Finger im GUI-Smoke sind vom Browser-Protokoll erzeugt (E1, E2), nicht von einem Gerät.** Apple Pencil, Handballen, Scribble und die iPad-WebView misst nur ein Lauf am iPad. Das Dateimenü (C2) wird mit einer Menü-Attrappe ausgelöst. In der Quelltext-Ansicht eines Blatts bleiben dessen Einbettungen im DOM (Breite 0): Messungen nehmen den ersten sichtbaren Treffer.
 - **Der Stift-Knopf an der Einbettung braucht in der Lesesicht einen Inline-Block als Wirt.** Bis obsidian-kit 0.147.0 saß er dort unter dem Bild (`span.internal-embed` ist inline, `DRAWPAD_CSS` setzte nur `position: relative`); seit 0.147.1 ist der Wirt ein Inline-Block, Smoke-Punkt C4 misst Lesesicht und Live-Vorschau (Knopf 8 px unter der Bild-Oberkante, innerhalb des Bildes).
-- **Am iPad liefert der Apple Pencil nur einen schmalen Druckbereich, und der erste Punkt eines Strichs hat Druck 0.** Gemessen im Prototyp-Lauf vom 2026-11-28 (Druck 0 bis 0,24); die Normierung steht in der Spec, Abschnitt 4.2.
+- **Am gemessenen iPad meldet der Stift genau einen Druckwert (0,24; der erste Punkt eines Strichs 0).** Gemessen 2026-11-28 und 2026-12-11; ein Bereich „0 bis 0,24“ war eine Fehllesung. Die Einstellungen zeigen dann einen Hinweis. Ob ein anderer Stift oder ein anderes Gerät veränderlichen Druck liefert, ist nicht gemessen.
 
 ## Context index
 
