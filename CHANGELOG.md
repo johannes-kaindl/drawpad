@@ -12,7 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Inserting or discarding a sketch beside a numbered list no longer changes the numbers of your own lines. Until now `24. December` could become `6. December`.
 - If a settings change cannot be saved, for example on a full disk, a notice says so. Until now it was lost without a message when Obsidian closed.
-- On a phone, the buttons of the sketch window no longer sit under the clock and the Dynamic Island, where a finger could not reach them. Measured on an iPhone in portrait; landscape and tablets are not measured on a device.
+- On a phone, the buttons of the sketch window no longer sit under the clock and the Dynamic Island, where a finger could not reach them. Tried on an iPhone: drawing, changing the colour and tapping **Done** work in portrait, and in landscape no button sits under the edges of the screen. Tablets and Android have not been tried.
 
 ## [0.2.0] — 2026-12-24
 
