@@ -8,7 +8,7 @@ summary: "Runs with npm run smoke:gui -- --port <port> against a second Obsidian
 
 Runs with `npm run smoke:gui -- --port <port>` against a second Obsidian instance with its own profile. One call with `tools/obsidian-cdp/messlauf.sh` in the parent workspace builds, sets up the staging vault, starts the instance, runs the driver and stops the instance (recipe, ports 9932 to 9934 and the explicit Obsidian 1.15.1 file in the header of `scripts/gui-smoke.ts`). The fixture vault is `fixtures/vault/` and is rebuilt by `npm run smoke:gui -- --setup`.
 
-**Stand:** all ten check points are written against the real app (obsidian-kit 0.147.0) and run in one call of `tools/obsidian-cdp/messlauf.sh`. Strokes are drawn with real pointer events (`Input.dispatchMouseEvent`, mouse); the pen and the finger are not driven. C2 triggers the `file-menu` event with a stand-in menu object, not with a right click.
+**Stand:** all check points in the table are written against the real app (first run with obsidian-kit 0.147.0) and run in one call of `tools/obsidian-cdp/messlauf.sh`. Strokes are drawn with real pointer events (`Input.dispatchMouseEvent`, mouse); the pen and the finger are not driven. C2 triggers the `file-menu` event with a stand-in menu object, not with a right click.
 
 ## Check points
 
@@ -27,6 +27,9 @@ Runs with `npm run smoke:gui -- --port <port>` against a second Obsidian instanc
 | E2 | Before any pen was seen, a finger draws; afterwards a finger only moves the sketch | `Input.dispatchTouchEvent`; number of strokes in the saved file and canvas content compared |
 | D1 | The toolbar of the full-screen window is reachable (nothing covers it) | `messeErreichbarkeit` of the bridge |
 | D2 | The settings tab starts with the help row | settings window attached with `attachTo("settings")` |
+| D3 | "Minimum point distance" is a number field; a value outside its limits changes nothing | real key input, saved value read |
+| D4 | With an empty sketch folder a new sketch goes into the attachment folder, otherwise into the named folder | paths of the new files |
+| E3 | A pen that reports only one pressure value: the settings say so | pen strokes with a fixed `force`, descriptions read before and after |
 | L1 | Inserting and discarding a sketch beside the lines `3. October`, `5. October`, `24. December` leaves the numbers as they are | text of the open note read after the insertion and after "Discard" |
 | U1 | After an update, a sketch and the settings of the last release are unchanged, the settings still apply, and continuing the sketch only adds a stroke | last release put into the vault, used, replaced by this build; sketch file and `data.json` compared byte by byte |
 
