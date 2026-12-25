@@ -60,7 +60,9 @@
         "word-diff",
         "filename-template",
         "replace-span",
-        "read-value"
+        "read-value",
+        "placeholder",
+        "visible-line"
       ]
     },
     {
@@ -101,7 +103,11 @@
         "shared-settings",
         "tasknotes-provider",
         "tool-provider",
-        "visible-path"
+        "visible-path",
+        "editor-write",
+        "frontmatter",
+        "marked-path",
+        "strict-text"
       ],
       "rewrite": [
         [
@@ -156,7 +162,12 @@
         "open-documents",
         "shared-settings",
         "external-settings",
-        "setting-rows"
+        "setting-rows",
+        "main-markdown-view",
+        "note-settled",
+        "replace-file-safely",
+        "settings-file-notices",
+        "short-name"
       ],
       "rewrite": [
         [

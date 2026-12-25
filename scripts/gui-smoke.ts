@@ -10,9 +10,11 @@
  *   A1 Plugin aktiv · A2 API `version: 1` und `requestSketch` · A3 Befehle „Neue Skizze“, „Skizze weiterzeichnen …“, „Ausgewählte Skizze weiterzeichnen“
  *   B1 Neue Skizze legt Datei UND Link an (erst beim ersten Speichern; ohne Striche nichts) · B2 Verwerfen entfernt Datei und Link
  *   C1 Weiterzeichnen-Knopf an der Einbettung, mindestens 44 px, mit `aria-label` · C2 Dateimenü „In DrawPad weiterzeichnen“ · C3 Befehl „Skizze weiterzeichnen …“
- *   C4 Der Knopf sitzt innerhalb der Einbettung (Spec § 4.4: oben rechts im Bild), in Lesesicht UND Live-Vorschau
+ *   C4 Der Knopf sitzt innerhalb der Einbettung (unten links im Bild, seit 0.1.2), in Lesesicht UND Live-Vorschau
  *   E1 Stift (`pointerType: pen`) zeichnet, der Druck landet in der Datei, das Gerät merkt sich den Stift · E2 der Finger zeichnet vor dem ersten Stift, danach verschiebt er nur
  *   D1 Verdeckungsprobe der Leiste (`messeErreichbarkeit` der Brücke) · D2 Einstellungen: Hilfe-Zeile zuerst
+ *   L1 nummerierte Zeilen neben einer Skizze · U1 Update von der Vorversion. U1 braucht `--vorher <Ordner>` mit `main.js`, `manifest.json` und `styles.css` des letzten Release
+ *   (Release-Dateien laden); ohne den Schalter ist U1 übersprungen und L1 hat keine Gegenprobe an der Vorversion.
  *
  * ## Zweitinstanz (eigenes Profil, eigener Port — NICHT die reguläre Instanz 9222 anfassen; `--port` ist Pflicht)
  *
@@ -34,7 +36,7 @@
  * Bilanz: `createBilanz` mit Soll-Liste `PUNKTE` als Nenner (CORE-TEST-19). Exit 1 bei Rot ODER „nichts gemessen“, Exit 2 bei Abbruch.
  * Typen: `tsconfig.scripts.json` (im `gate` über `npm run typecheck:scripts`).
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cwd } from "node:process";
 
@@ -69,9 +71,11 @@ const PUNKTE = [
   "D3 Einstellungen: Mindestabstand ist ein Zahlenfeld, ein Wert außerhalb der Grenzen ändert nichts",
   "E3 Stift mit nur einem Druckwert: die Einstellungen sagen es (CDP, kein Gerät)",
   "D4 Skizzen-Ordner: leer legt im Anhangordner ab, gesetzt im genannten Ordner",
+  "L1 Neben nummerierten Zeilen: Einsetzen und Verwerfen einer Skizze lassen die Zahlen stehen",
+  "U1 Update: Skizze und Einstellungen der Vorversion bleiben, Weiterzeichnen ergänzt nur",
 ] as const;
 
-const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4, P_E1, P_E2, P_D3, P_E3, P_D4] = PUNKTE;
+const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4, P_E1, P_E2, P_D3, P_E3, P_D4, P_L1, P_U1] = PUNKTE;
 
 const bilanz = createBilanz({ punkte: PUNKTE });
 const { record, unmeasured } = bilanz;
@@ -496,6 +500,119 @@ async function main(): Promise<void> {
         await cdp.evaluate(`app.vault.setConfig("attachmentFolderPath", ${q(anhangWar)}); return true;`);
       }
     });
+
+    // --- Welle 50 · nummerierte Zeilen und Update von der Vorversion --------------------------
+    console.log("L, U · Nummerierte Zeilen, Update von der Vorversion");
+    const DATEN = "3. October Erika\n5. October meeting\n24. December off";
+    /** Skizze in die Zeile über den Daten einsetzen, dann verwerfen. `null`: die Skizze stand nie in der Notiz, es wurde nichts gemessen. */
+    const nebenZahlen = async (): Promise<{ eingesetzt: string; verworfen: string } | null> => {
+      await raeumeAuf();
+      const zeilen = (ganz: string): string => ganz.split("\n").slice(1).join("\n");
+      await cdp.evaluate(`const n = app.vault.getMarkdownFiles().find((x) => x.basename === ${q(NOTIZ)}); await app.vault.modify(n, ${q(`Before \n${DATEN}`)}); await new Promise((r) => setTimeout(r, 500)); return true;`);
+      await oeffneNotiz(cdp, NOTIZ, "source");
+      const editorText = (): Promise<string> => cdp.evaluate<string>(`return app.workspace.activeEditor?.editor?.getValue() ?? app.workspace.getLeavesOfType("markdown")[0]?.view.editor.getValue() ?? "";`);
+      await cdp.evaluate(`app.workspace.activeEditor.editor.setCursor({ line: 0, ch: 7 }); app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
+      const box = await warteAufFenster(cdp);
+      if (!box) return null;
+      await zeichne(cdp, box, strich);
+      const da = await pollUntil<boolean>(cdp, `return (app.workspace.getLeavesOfType("markdown")[0]?.view.editor.getValue() ?? "").includes("![[") ? true : null;`, 16_000, 300);
+      if (!da) return null;
+      const eingesetzt = zeilen(await editorText());
+      await klickeKnopf("Discard");
+      const bestaetigen = `Array.from(document.querySelectorAll(".modal-container .modal-button-container")).pop()?.querySelector("button:last-child")`;
+      if (await pollUntil<boolean>(cdp, `return Boolean(${bestaetigen});`, 5000, 200)) await clickReal(cdp, bestaetigen);
+      await warteBisZu(cdp);
+      await new Promise((r) => setTimeout(r, 3500));
+      const ganz = await editorText();
+      if (ganz.includes("![[")) return null;
+      return { eingesetzt, verworfen: zeilen(ganz) };
+    };
+    const pluginOrdner = join(vaultInfo.basePath, vaultInfo.configDir, "plugins", PLUGIN_ID);
+    const TEILE = ["main.js", "manifest.json", "styles.css"] as const;
+    const vorherOrdner = args.value("vorher");
+    const spieleEin = async (ordner: string): Promise<string> => {
+      await cdp.evaluate(`await app.plugins.disablePlugin(${q(PLUGIN_ID)}); return true;`);
+      for (const t of TEILE) copyFileSync(join(ordner, t), join(pluginOrdner, t));
+      return cdp.evaluate<string>(`await app.plugins.loadManifests(); await app.plugins.enablePlugin(${q(PLUGIN_ID)}); await new Promise((r) => setTimeout(r, 800)); return app.plugins.plugins[${q(PLUGIN_ID)}]?.manifest.version ?? "";`);
+    };
+    type Alt = { version: string; datei: string; svg: string; daten: string; zahlen: { eingesetzt: string; verworfen: string } | null };
+    const neueSkizze = async (): Promise<string | null> => {
+      const vorher = await svgDateien(cdp);
+      await oeffneNotiz(cdp, NOTIZ, "source");
+      await cdp.evaluate(`app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
+      const box = await warteAufFenster(cdp);
+      if (!box) return null;
+      await zeichne(cdp, box, strich);
+      await klickeKnopf("Done");
+      await warteBisZu(cdp);
+      return pollUntil<string>(cdp, `const alt = ${q(vorher)}; return app.vault.getFiles().find((f) => f.extension === "svg" && !alt.includes(f.path))?.path ?? null;`, 8000, 300);
+    };
+    const datenPfad = join(pluginOrdner, "data.json");
+    let alt: Alt | null = null;
+    let altFehler = "";
+    if (vorherOrdner) {
+      try {
+        const version = await spieleEin(vorherOrdner);
+        const zahlen = await nebenZahlen();
+        await raeumeAuf();
+        await cdp.evaluate(`
+          const pl = app.plugins.plugins[${q(PLUGIN_ID)}];
+          await pl.saveData({ ...(await pl.loadData() ?? {}), strokeWidth: 7, smoothing: 0.3, pressureInfluence: 0.25, minDistance: 1.1, paper: false, folder: "Skizzen alt" });
+          await app.plugins.disablePlugin(${q(PLUGIN_ID)}); await app.plugins.enablePlugin(${q(PLUGIN_ID)}); await new Promise((r) => setTimeout(r, 800));
+          return true;
+        `);
+        const datei = await neueSkizze();
+        if (datei === null) altFehler = "die Vorversion legte keine Skizze an";
+        else alt = { version, datei, svg: readFileSync(join(vaultInfo.basePath, datei), "utf8"), daten: readFileSync(datenPfad, "utf8"), zahlen };
+      } catch (err) { altFehler = err instanceof Error ? err.message : String(err); }
+      await spieleEin(REPO_ROOT);
+    }
+
+    await bilanz.punkt(P_U1, async () => {
+      if (!vorherOrdner) { bilanz.skipped(P_U1, "ohne --vorher <Ordner> gibt es keine Vorversion"); return; }
+      if (!alt) { unmeasured(P_U1, altFehler || "die Vorversion lief nicht"); return; }
+      const jetzt = await cdp.evaluate<string>(`return app.plugins.plugins[${q(PLUGIN_ID)}]?.manifest.version ?? "";`);
+      const nachUpdate = { svg: readFileSync(join(vaultInfo.basePath, alt.datei), "utf8") === alt.svg, daten: readFileSync(datenPfad, "utf8") === alt.daten };
+      // Wirken die alten Einstellungen? Eine neue Skizze landet im alten Ordner und trägt dieselbe Strichbreite wie die der Vorversion.
+      const neu = await neueSkizze();
+      const lesen = (svg: string): { strokes: unknown[]; rest: string } => {
+        const m = /<metadata id="drawpad">([\s\S]*?)<\/metadata>/.exec(svg);
+        const d = JSON.parse(m?.[1] ?? '{"strokes":[]}') as { strokes: Record<string, unknown>[] };
+        return { strokes: d.strokes, rest: q(d.strokes.map((s) => ({ ...s, points: undefined }))) };
+      };
+      const wirkt = neu !== null && neu.startsWith("Skizzen alt/") && lesen(readFileSync(join(vaultInfo.basePath, neu), "utf8")).rest === lesen(alt.svg).rest;
+      // Weiterzeichnen: der alte Strich bleibt Punkt für Punkt, der neue kommt dazu.
+      await cdp.evaluate(`
+        const n = app.vault.getMarkdownFiles().find((x) => x.basename === ${q(NOTIZ)});
+        await app.vault.modify(n, "![[" + ${q(alt.datei)} + "]]"); await new Promise((r) => setTimeout(r, 500)); return true;
+      `);
+      await oeffneNotiz(cdp, NOTIZ, "source");
+      await cdp.evaluate(`app.workspace.activeEditor.editor.setCursor({ line: 0, ch: 5 }); app.commands.executeCommandById("drawpad:continue-selected-sketch"); return true;`);
+      const box = await warteAufFenster(cdp);
+      let weiter = "das Fenster öffnete sich nicht";
+      let ergaenzt = false;
+      if (box) {
+        await zeichne(cdp, box, bogen([[0.25, 0.8], [0.5, 0.7], [0.8, 0.8]], 8));
+        await klickeKnopf("Done");
+        await warteBisZu(cdp);
+        await new Promise((r) => setTimeout(r, 1500));
+        const a = lesen(alt.svg).strokes, b = lesen(readFileSync(join(vaultInfo.basePath, alt.datei), "utf8")).strokes;
+        ergaenzt = a.length === 1 && b.length === 2 && q(b[0]) === q(a[0]);
+        weiter = `Striche ${a.length} → ${b.length}, erster gleich=${q(b[0]) === q(a[0])}`;
+      }
+      record(P_U1, alt.version !== jetzt && nachUpdate.svg && nachUpdate.daten && wirkt && ergaenzt,
+        `${alt.version} → ${jetzt}: Skizze bytegleich=${nachUpdate.svg}, data.json bytegleich=${nachUpdate.daten}, Einstellungen wirken=${wirkt} (${q(neu)}), Weiterzeichnen: ${weiter}`);
+    });
+
+    await bilanz.punkt(P_L1, async () => {
+      const neu = await nebenZahlen();
+      if (!neu) { unmeasured(P_L1, "die Skizze stand nie in der Notiz oder blieb nach dem Verwerfen stehen"); return; }
+      const heil = neu.eingesetzt === DATEN && neu.verworfen === DATEN;
+      const vorher = !vorherOrdner ? "ohne Vorversion" : alt?.zahlen ? `Vorversion ${alt.version}: eingesetzt ${q(alt.zahlen.eingesetzt)}, verworfen ${q(alt.zahlen.verworfen)}` : "Vorversion nicht gemessen";
+      if (heil && alt?.zahlen && alt.zahlen.eingesetzt === DATEN && alt.zahlen.verworfen === DATEN) { unmeasured(P_L1, `auch die Vorversion ließ die Zahlen stehen, der Aufbau löst den Fehler nicht aus (${vorher})`); return; }
+      record(P_L1, heil, `eingesetzt ${q(neu.eingesetzt)}, verworfen ${q(neu.verworfen)} · ${vorher}`);
+    });
+    await cdp.evaluate(`const pl = app.plugins.plugins[${q(PLUGIN_ID)}]; await pl.saveData({}); await app.plugins.disablePlugin(${q(PLUGIN_ID)}); await app.plugins.enablePlugin(${q(PLUGIN_ID)}); return true;`);
 
     await raeumeAuf();
     await cdp.evaluate(`app.workspace.detachLeavesOfType("markdown"); return true;`).catch(() => undefined);
