@@ -600,8 +600,11 @@ async function main(): Promise<void> {
         ergaenzt = a.length === 1 && b.length === 2 && q(b[0]) === q(a[0]);
         weiter = `Striche ${a.length} → ${b.length}, erster gleich=${q(b[0]) === q(a[0])}`;
       }
-      record(P_U1, alt.version !== jetzt && nachUpdate.svg && nachUpdate.daten && wirkt && ergaenzt,
-        `${alt.version} → ${jetzt}: Skizze bytegleich=${nachUpdate.svg}, data.json bytegleich=${nachUpdate.daten}, Einstellungen wirken=${wirkt} (${q(neu)}), Weiterzeichnen: ${weiter}`);
+      // Vor dem Release tragen beide Bauten noch dieselbe Nummer: verschieden müssen die geladenen Dateien sein, nicht die Versionen.
+      const geladen = readFileSync(join(pluginOrdner, "main.js"));
+      const andererBau = !geladen.equals(readFileSync(join(vorherOrdner, "main.js"))) && geladen.equals(readFileSync(join(REPO_ROOT, "main.js")));
+      record(P_U1, andererBau && nachUpdate.svg && nachUpdate.daten && wirkt && ergaenzt,
+        `${alt.version} → ${jetzt}, anderer Bau geladen=${andererBau}: Skizze bytegleich=${nachUpdate.svg}, data.json bytegleich=${nachUpdate.daten}, Einstellungen wirken=${wirkt} (${q(neu)}), Weiterzeichnen: ${weiter}`);
     });
 
     await bilanz.punkt(P_L1, async () => {
