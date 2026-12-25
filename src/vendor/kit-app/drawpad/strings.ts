@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.3, src/apps/drawpad/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/drawpad/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Texte von DrawPad (UI-STANDARD §10): EN kanonisch, DE vollständig. Die Hilfe-Zeile der Einstellungen trägt das Kit (`helpSettingDefinitionFor`), hier stehen nur die Schlüssel der App; die Texte der Zeichenfläche
  *  und des Skizzen-Fensters stehen im Kit (`sketch-strings`). Die Schlüsselmengen prüft `tests/apps/drawpad/strings.test.ts`. */
 
@@ -57,7 +57,7 @@ export const DRAWPAD_STRINGS_EN: Record<string, string> = {
   "set.resetCancel": "Cancel",
   "set.folder": "Sketch folder",
   "set.folderDesc": "Folder for new sketches. Empty: the attachment folder set in Obsidian. A sketch you continue stays where it is.",
-  "set.folderPlaceholder": "Obsidian attachment folder",
+  "set.folderPlaceholder": "Attachment folder",
   "group.measure": "Measurement",
   "area.measureDesc": "Record pressure samples",
   "set.recordPressure": "Record pressure samples",
@@ -119,7 +119,7 @@ export const DRAWPAD_STRINGS_DE: Record<string, string> = {
   "set.resetCancel": "Abbrechen",
   "set.folder": "Skizzen-Ordner",
   "set.folderDesc": "Ordner für neue Skizzen. Leer: der in Obsidian eingestellte Anhangordner. Eine weitergezeichnete Skizze bleibt, wo sie ist.",
-  "set.folderPlaceholder": "Anhangordner von Obsidian",
+  "set.folderPlaceholder": "Anhangordner",
   "group.measure": "Messung",
   "area.measureDesc": "Druckproben aufzeichnen",
   "set.recordPressure": "Druckproben aufzeichnen",

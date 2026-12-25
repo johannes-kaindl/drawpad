@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.164.3, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.0, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Ablauf von DrawPad (Spec § 3, 4.4, 5, 6): lädt die Einstellungen, setzt die Plugin-API v1 (`plugin.api = { version: 1, requestSketch }`), meldet Befehle, Seitenleisten-Symbol, Editor- und Dateimenü,
  *  den Knopf an der Einbettung und den Einstellungs-Tab an. Die Fläche und das Fenster sind Kit-Bausteine (`openSketchOutcome`); DrawPad trägt die Einstellungen, die Ablage und die Verdrahtung mit der Notiz.
  *
@@ -9,6 +9,7 @@
 import { MarkdownView, Notice, Platform, TFile, type App, type Editor, type EditorPosition, type Menu, type Plugin } from "obsidian";
 import { t } from "../../../kit/i18n";
 import { isDrawPadApi, type DrawPadApi, type SketchRequest, type SketchResult } from "../../../kit/drawpad-provider";
+import { KEEP_LISTS } from "../../../kit/editor-write";
 import { confirmAction } from "../../../kit-obsidian/confirm";
 import { pickNote } from "../../../kit-obsidian/pick-note";
 import { openSketchOutcome, type OpenSketchModalOptions, type SketchForeignFile } from "../../../kit-obsidian/sketch-modal";
@@ -16,8 +17,9 @@ import { loadSketchDevice, saveSketchDevice } from "../../../kit-obsidian/sketch
 import { openMarkdownView } from "../../../kit-obsidian/open-note";
 import { pluginDir } from "../../../kit-obsidian/plugin-dir";
 import { resolveLinkTarget } from "../../../kit-obsidian/resolve-link";
-import { linkAtCursor, isSvgPath } from "../core/markers";
+import { linkAtCursor } from "../core/markers";
 import { DEFAULT_SETTINGS, loadSettings, resetSettings, toSurfaceOptions, withSetting, type DrawPadSettings } from "../core/settings";
+import { isSvgPath } from "../../../kit/rel-path";
 import { carriesDrawPadMetadata } from "../../../kit/sketch-svg";
 import { occursOnce, replaceOnce } from "../../../kit/replace-span";
 import { installEmbedButtons } from "../../../kit-obsidian/embed-buttons";
@@ -262,7 +264,7 @@ export class DrawpadApp {
     let text = this.app.fileManager.generateMarkdownLink(file, note.file.path);
     if (!text.startsWith("!")) text = `!${text}`;
     const view = openMarkdownView(this.app, note.file);
-    if (view !== null) view.editor.replaceRange(text, note.pos);
+    if (view !== null) view.editor.replaceRange(text, note.pos, undefined, KEEP_LISTS);
     else void this.app.vault.process(note.file, (data) => `${data}${data.endsWith("\n") || data === "" ? "" : "\n"}${text}\n`);
     return text;
   }
@@ -276,7 +278,7 @@ export class DrawpadApp {
       const value = view.editor.getValue();
       if (!occursOnce(value, text)) return;
       const at = value.indexOf(text);
-      view.editor.replaceRange("", view.editor.offsetToPos(at), view.editor.offsetToPos(at + text.length));
+      view.editor.replaceRange("", view.editor.offsetToPos(at), view.editor.offsetToPos(at + text.length), KEEP_LISTS);
       return;
     }
     await this.app.vault.process(note, (data) => replaceOnce(data, text, "") ?? data);

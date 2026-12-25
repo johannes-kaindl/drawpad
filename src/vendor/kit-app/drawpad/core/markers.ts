@@ -1,10 +1,5 @@
-// vendored from obsidian-kit@0.164.3, src/apps/drawpad/core/markers.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
-/** Die Treffersuche „Cursor auf einem Link“ und die Endungsprüfung. Die Erkennung „trägt DrawPad-Metadaten“ (Spec § 4.4) liegt beim Schreiber der Datei: code-kit `pure/sketch-svg` (`carriesDrawPadMetadata`, `DRAWPAD_HEAD_CHARS`). */
-
-/** Ist es ein Pfad auf eine SVG-Datei (Endung, ohne Rücksicht auf Groß- und Kleinschreibung)? */
-export function isSvgPath(path: string): boolean {
-  return /\.svg$/i.test(path);
-}
+// vendored from obsidian-kit@0.171.0, src/apps/drawpad/core/markers.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+/** Die Treffersuche „Cursor auf einem Link“. Die Erkennung „trägt DrawPad-Metadaten“ (Spec § 4.4) liegt beim Schreiber der Datei: code-kit `pure/sketch-svg` (`carriesDrawPadMetadata`, `DRAWPAD_HEAD_CHARS`). */
 
 export interface LinkCacheEntry {
   link: string;
