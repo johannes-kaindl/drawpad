@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/drawpad/core/pressure.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.1, src/apps/drawpad/core/pressure.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Erkennt ein Gerät, dessen Stift nur EINEN Druckwert meldet (gemessen am iPad JK: 0,240 in jedem Punkt, nur der erste Punkt eines Strichs kann 0 sein). Dann bleibt die Linie gleich breit, und die
  *  Einstellungen sagen es. Rein und ohne Koordinaten: gemerkt werden der eine Wert und wie viele Stift-Striche in Folge ihn lieferten; ein Strich mit veränderlichem Druck setzt zurück
  *  (ein anderer Stift hebt den Hinweis also von selbst wieder auf). */

@@ -1,10 +1,10 @@
 {
   "sources": {
     "obsidian-kit": {
-      "ref": "0.171.0"
+      "ref": "0.171.1"
     },
     "code-kit": {
-      "ref": "0.148.1"
+      "ref": "0.148.2"
     }
   },
   "targets": [
@@ -62,7 +62,9 @@
         "replace-span",
         "read-value",
         "placeholder",
-        "visible-line"
+        "visible-line",
+        "quiet-text",
+        "regexp-escape"
       ]
     },
     {
@@ -107,7 +109,9 @@
         "editor-write",
         "frontmatter",
         "marked-path",
-        "strict-text"
+        "strict-text",
+        "quiet-code",
+        "quiet-marks"
       ],
       "rewrite": [
         [

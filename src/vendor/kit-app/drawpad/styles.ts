@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.0, src/apps/drawpad/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.171.1, src/apps/drawpad/styles.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Das Stylesheet von DrawPad ('DRAWPAD_CSS'): die Regeln des Knopfs an der Einbettung und, wortgleich, jede Kit-Konstante '*_CSS', die die Importmenge von 'index.ts' erreicht (Fläche und Fenster der Skizze, Segment-Schalter, Einstellungs-Übersicht und was sie nach sich zieht).
  *  Das Plugin kopiert den Text in seine 'styles.css'; 'tests/apps/app-css-closure.test.ts' hält die Kit-Blöcke gegen die Konstanten (ändert sich eine, wird er rot, dann neu erzeugen). Die Konstante bleibt ein reines Literal ('tests/kit-css-literal.test.ts'). */
 export const DRAWPAD_CSS = `/* DrawPad — eigenes Stylesheet (Präfix okit-drawpad-). Nur Theme-Variablen, keine Vorrang-Markierung (UI-STANDARD §3). */
@@ -89,6 +89,9 @@ span.internal-embed.okit-drawpad-embed { display: inline-block; max-width: 100%;
 /* Kit: SKETCH_MODAL_CSS */
 .modal.okit-sketch-modal { width: 96vw; max-width: 96vw; height: 92vh; max-height: 92vh; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 .is-mobile .modal.okit-sketch-modal { width: 100%; max-width: 100%; height: 100%; max-height: 100%; border-radius: 0; }
+.is-phone .modal.okit-sketch-modal { padding: 0 var(--safe-area-inset-right, 0px) var(--safe-area-inset-bottom, 0px) var(--safe-area-inset-left, 0px); }
+.is-phone .modal.okit-sketch-modal .okit-sketch-toolbar { padding-top: calc(var(--safe-area-inset-top, 0px) + var(--size-4-1)); }
+.is-phone .modal.okit-sketch-modal .modal-header-button, .is-phone .modal.okit-sketch-modal .modal-close-button { top: calc(var(--safe-area-inset-top, 0px) + var(--size-4-1)); inset-inline-end: max(var(--page-side-padding, var(--size-4-4)), var(--safe-area-inset-right, 0px), var(--safe-area-inset-left, 0px)); }
 .okit-sketch-modal .modal-header, .okit-sketch-modal .modal-title { display: none; }
 .okit-sketch-modal .modal-content.okit-sketch-content { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: 0; margin: 0; overflow: hidden; }
 .okit-sketch-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-4-1); padding: var(--size-4-1) calc(var(--size-4-12) + var(--size-4-3)) var(--size-4-1) var(--size-4-2); background: var(--background-primary); border-bottom: 1px solid var(--background-modifier-border); }
