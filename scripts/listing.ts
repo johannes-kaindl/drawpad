@@ -96,7 +96,15 @@ const zeigerWeg = (cdp: Cdp): Promise<void> => maus(cdp, "mouseMoved", 1, 1, fal
 
 /** Echter Klick auf die Mitte des Elements, das `finde` liefert. */
 async function klickAuf(cdp: Cdp, finde: string, was: string): Promise<{ x: number; y: number }> {
-  const p = await warte<{ x: number; y: number }>(cdp, `(() => { const e = ${finde}; if (!e) return null; const r = e.getBoundingClientRect(); return r.height > 1 ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null; })()`, `${was} fehlt`);
+  // Am Telefon fährt ein Menü von unten herein: geklickt wird erst, wenn die Stelle steht und im Fenster liegt.
+  const p = await warte<{ x: number; y: number }>(cdp, `(async () => {
+    const e = ${finde}; if (!e) return null;
+    const a = e.getBoundingClientRect();
+    await new Promise((r) => setTimeout(r, 80));
+    const b = e.getBoundingClientRect();
+    const x = b.x + b.width / 2, y = b.y + b.height / 2;
+    return b.height > 1 && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && x > 0 && y > 0 && x < window.innerWidth && y < window.innerHeight ? { x, y } : null;
+  })()`, `${was} fehlt oder steht nicht still`);
   spur(`Klick: ${was} bei ${Math.round(p.x)},${Math.round(p.y)}`);
   await maus(cdp, "mouseMoved", p.x, p.y, false);
   await maus(cdp, "mousePressed", p.x, p.y, true);
@@ -131,13 +139,53 @@ function mitte(buehne: Box, r: Rahmen, k: number): Lage {
 
 const aufSchirm = (buehne: Box, l: Lage, p: { x: number; y: number }): { x: number; y: number } => ({ x: Math.round(buehne.x + l.ox + p.x * l.k), y: Math.round(buehne.y + l.oy + p.y * l.k) });
 
-/** Die Züge ohne Takt zeichnen (Standbilder), mit Farbwechsel über die Leiste. */
+/** Schreibt mit, welche Ereignisse auf der Fläche einen Strich beenden können; `strichEnden` liest die Liste und leert sie. */
+async function strichProtokoll(cdp: Cdp): Promise<void> {
+  await cdp.evaluate(`
+    if (window.__strichLog) { window.__strichLog.length = 0; return true; }
+    const log = window.__strichLog = [];
+    for (const typ of ["pointerdown", "pointerup", "pointercancel", "lostpointercapture", "blur", "resize"])
+      window.addEventListener(typ, (e) => { log.push(typ + (e.pointerId === undefined ? "" : " #" + e.pointerId + " " + Math.round(e.clientX) + "," + Math.round(e.clientY) + " Knöpfe " + e.buttons) + " @" + Math.round(performance.now())); }, true);
+    return true;
+  `);
+}
+const strichEnden = (cdp: Cdp): Promise<string[]> => cdp.evaluate<string[]>("return (window.__strichLog ?? []).splice(0);");
+
+/** Wie viele Punkte der Spur auf der fertigen Ebene fehlen: im Umkreis von 6 CSS-Pixeln muss die Strichfarbe stehen. */
+async function fehlendePunkte(cdp: Cdp, punkte: readonly { x: number; y: number }[], hex: string): Promise<number> {
+  return cdp.evaluate<number>(`
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const c = document.querySelector(".okit-sketch-modal .okit-sketch-done");
+    const ctx = c.getContext("2d");
+    const k = c.width / c.clientWidth;
+    const ziel = [1, 3, 5].map((i) => parseInt(${q(hex)}.slice(i, i + 2), 16));
+    const r = Math.round(6 * k);
+    return ${JSON.stringify(punkte)}.filter((p) => {
+      const d = ctx.getImageData(Math.round(p.x * k) - r, Math.round(p.y * k) - r, 2 * r + 1, 2 * r + 1).data;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && ziel.every((z, j) => Math.abs(z - d[i + j]) < 12)) return false;
+      return true;
+    }).length;
+  `);
+}
+
+/** Die Züge ohne Takt zeichnen (Standbilder), mit Farbwechsel über die Leiste. Ein Strich, der nicht ganz auf der Fläche steht, wird zurückgenommen und neu gezogen. */
 async function male(cdp: Cdp, buehne: Box, l: Lage, z: readonly Zug[]): Promise<void> {
+  await strichProtokoll(cdp);
   for (const zug of z) {
     await farbe(cdp, zug.farbe);
-    spur(`Strich ${zug.name}`);
-    await zeichne(cdp, buehne, zug.punkte.map((p) => [(l.ox + p.x * l.k) / buehne.width, (l.oy + p.y * l.k) / buehne.height] as const), 4);
-    await sleep(60);
+    const punkte = zug.punkte.map((p) => ({ x: l.ox + p.x * l.k, y: l.oy + p.y * l.k }));
+    for (let versuch = 1; ; versuch++) {
+      spur(`Strich ${zug.name}`);
+      await strichEnden(cdp);
+      await zeichne(cdp, buehne, punkte.map((p) => [p.x / buehne.width, p.y / buehne.height] as const), 4);
+      await sleep(60);
+      const fehlt = await fehlendePunkte(cdp, punkte, HEX[zug.farbe]);
+      if (fehlt === 0) break;
+      spur(`Strich ${zug.name}: ${fehlt} von ${punkte.length} Punkten fehlen; Ereignisse: ${(await strichEnden(cdp)).join(" | ")}`);
+      if (versuch === 3) throw new Error(`der Strich ${zug.name} steht auch beim dritten Mal nicht ganz auf der Fläche`);
+      await klickAuf(cdp, KNOPF("Undo"), "Undo");
+      await sleep(200);
+    }
   }
   await zeigerWeg(cdp);
 }
