@@ -7,7 +7,7 @@
  * Lauf (ein Aufruf, frisches Profil; Lock und Variablen wie im Kopf von `scripts/gui-smoke.ts`):
  *
  *   export REPO=<Ordner des Plugins unter obsidian-plugins> VAULT=drawpad PORT=9932 RUNNER=shots SMOKE_ARGS="--out docs/images" \
- *     STAGING_VAULTS_DIR=<Staging-Wurzel> ASAR=<obsidian-1.15.1.asar> PILOT_ASAR=<dieselbe Datei> \
+ *     STAGING_VAULTS_DIR=<Staging-Wurzel> ASAR=<obsidian-1.16.2.asar> PILOT_ASAR=<dieselbe Datei> \
  *     && python3 ~/.claude/hooks/obsidian-cdp-lock.py acquire --label drawpad --intent "README-Bilder" --exclusive focus --port 9932 --ttl 900 --warten 540 \
  *     && ../../tools/obsidian-cdp/messlauf.sh
  *

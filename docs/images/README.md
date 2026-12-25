@@ -14,7 +14,7 @@ Der Bild-Standard (Klassenbreiten, Budgets, Einbettungsform) ist workspace-weit 
 
 ## Reproduktionsrezept
 
-Aufgenommen wird in einer Zweitinstanz mit eigenem Profil und eigenem Port (Ports der Linie 9932 bis 9934), Obsidian 1.15.1 ausdrücklich über `ASAR`; die reguläre Instanz wird nie angefasst.
+Aufgenommen wird in einer Zweitinstanz mit eigenem Profil und eigenem Port (Ports der Linie 9932 bis 9934), Obsidian 1.16.2 (die Mindestversion) ausdrücklich über `ASAR`; die reguläre Instanz wird nie angefasst.
 Der Kopf von `scripts/shots.ts` nennt den Aufruf in einem Zug (`tools/obsidian-cdp/messlauf.sh` mit `RUNNER=shots`, Lock davor); `npm run shots -- --list` zeigt den Vertrag.
 
 - Es gibt kein Skizzen-Material im Fixture. Das Rezept legt die Notiz „Garden plan“ an, ruft den Befehl „New sketch“ und zeichnet mit echten Zeigerereignissen (Maus); die Striche sind deshalb gleichmäßig breit, ein Pencil zeichnet mit Druck. Der Lauf löscht Notiz und Skizzen am Ende wieder.
@@ -27,4 +27,4 @@ Bis obsidian-kit 0.147.0 saß der Stift-Knopf in der Lesesicht unter dem Bild st
 
 ## Status
 
-Vier von vier Bildern stehen (2026-12-11; `embed.png` und `settings.png` neu am 2026-12-24).
+Vier von vier Bildern stehen (2026-12-11; `embed.png` neu am 2026-12-24, `settings.png` neu am 2026-12-25 mit Obsidian 1.16.2, die übrigen noch mit 1.15.1). `settings.png` zeigt den Platzhalter „Attachment folder“, den es ab obsidian-kit 0.168.0 gibt; das Bild gehört also in ein Release mit mindestens diesem Kit-Stand.
