@@ -12,7 +12,8 @@
  *     && ../../tools/obsidian-cdp/messlauf.sh
  *
  *   npm run shots -- --list              Vertrag anzeigen
- *   npm run shots -- --port <p> [--only hero.png] [--out docs/images]
+ *   npm run shots -- --setup             Staging-Vault aus `fixtures/vault` bauen (braucht STAGING_VAULTS_DIR)
+ *   npm run shots -- --port <p> [--only embed.png] [--out docs/images]
  */
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -21,6 +22,7 @@ import { cwd } from "node:process";
 import { parseArgs, runDriver } from "../../../tools/obsidian-cdp/bilanz.js";
 import { attachTo, bereiteInstanzVor, clickReal, pollUntil, requireUntil, requireVisible, schliesseEinstellungen, type Cdp } from "../../../tools/obsidian-cdp/cdp.js";
 import { boxOf, capture, setWindowSize, writeShot, type Rect, type ShotOptions } from "../../../tools/obsidian-cdp/shot.js";
+import { buildVault, stagingVaultDir } from "../../../tools/obsidian-cdp/vault.js";
 import { lehneLaunchAb } from "../../../tools/obsidian-cdp/zweitinstanz.js";
 import { bogen, oeffneNotiz, svgDateien, warteAufFenster, warteBisZu, zeichne, type Box, type Spur } from "./sketch-input.js";
 
@@ -29,8 +31,7 @@ const PLUGIN_ID = "drawpad";
 const NOTIZ = "Garden plan";
 
 const MOTIVE = [
-  { datei: "hero.png", klasse: "hero", zeigt: "Das Skizzen-Fenster auf einer iPad-Breite quer, hell, mit einer Handskizze (Sonne, Hügel, Haus, Baum) und der breiten Leiste" },
-  { datei: "embed.png", klasse: "feature", zeigt: "Dieselbe Skizze als Bild in einer Notiz (Lesesicht) mit dem Stift-Knopf unten links am Bild" },
+  { datei: "embed.png", klasse: "feature", zeigt: "Eine Handskizze (Sonne, Hügel, Haus, Weg, Baum) als Bild in einer Notiz (Lesesicht) mit dem Stift-Knopf unten links am Bild" },
   { datei: "phone-toolbar.png", klasse: "detail", zeigt: "Die kompakte Leiste bei schmalem Fenster: Symbolknöpfe, Farbe und Strichbreite als je ein Knopf" },
   { datei: "settings.png", klasse: "detail", zeigt: "Den Einstellungs-Tab ganz, von der Hilfe-Zeile bis zur Messung" },
 ] as const;
@@ -124,6 +125,11 @@ async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   lehneLaunchAb(args, REPO_NAME);
   if (args.has("list")) { for (const m of MOTIVE) console.log(`${m.datei}  [${m.klasse}]  ${m.zeigt}`); return; }
+  // Staging-Vault aus dem Fixture bauen (ohne Obsidian): derselbe Aufbau wie beim GUI-Smoke, von dort startet auch `listing.ts`.
+  if (args.has("setup")) {
+    for (const z of buildVault({ repoRoot: cwd(), vaultDir: stagingVaultDir(REPO_NAME), fixtureDir: join(cwd(), "fixtures/vault"), pluginId: PLUGIN_ID })) console.log(z);
+    return;
+  }
   const portArg = args.value("port");
   if (!portArg || !Number.isInteger(Number(portArg))) throw new Error("--port <Port> ist Pflicht (Zweitinstanz) — kein Standardport.");
   const port = Number(portArg);
@@ -158,30 +164,24 @@ async function main(): Promise<void> {
     await cdp.evaluate(`const st = document.createElement("style"); st.id = "drawpad-shots-style"; st.textContent = ".status-bar { display: none !important; }"; document.head.appendChild(st); return true;`);
     const vorher = await svgDateien(cdp);
 
-    if (soll("hero.png") || soll("embed.png")) {
+    if (soll("embed.png")) {
       await setWindowSize(cdp, 1180, 820);
       await warte(800);
       const box = await neueSkizze(cdp);
       await zeichneGarten(cdp, box, (n) => waehleFarbe(cdp, n));
       await warte(500);
-      if (soll("hero.png")) {
-        const g = await cdp.evaluate<Rect>(`return { x: 0, y: 0, width: innerWidth, height: innerHeight };`);
-        meldungen.push(await aufnahme(cdp, "hero.png", g, opts));
-      }
       await schliesseFenster(cdp);
-      if (soll("embed.png")) {
-        // Lesesicht: die Einbettung ist dort ein Inline-Kasten (`span.internal-embed`); der Knopf sitzt unten links im Bild.
-        await setWindowSize(cdp, 1000, 760);
-        await oeffneNotiz(cdp, NOTIZ, "preview");
-        const da = await pollUntil<boolean>(cdp, `return Array.from(document.querySelectorAll(".internal-embed .okit-drawpad-embed-btn")).some((b) => b.getBoundingClientRect().width > 0);`, 12_000, 300);
-        if (!da) throw new Error("Kein sichtbarer Knopf an der Einbettung in der Lesesicht");
-        await cdp.evaluate(`const img = Array.from(document.querySelectorAll(".workspace-leaf.mod-active .internal-embed img")).find((i) => i.getBoundingClientRect().width > 0); if (img && !img.complete) await new Promise((r) => img.addEventListener("load", r, { once: true })); return true;`);
-        await warte(600);
-        const view = await boxOf(cdp, ".workspace-leaf.mod-active .markdown-reading-view", 0);
-        const unten = await cdp.evaluate<number>(`const e = Array.from(document.querySelectorAll(".workspace-leaf.mod-active .internal-embed")).find((x) => x.getBoundingClientRect().width > 0); return e ? e.getBoundingClientRect().bottom : 0;`);
-        if (!view || unten === 0) throw new Error("Keine Lesesicht gefunden");
-        meldungen.push(await aufnahme(cdp, "embed.png", { ...view, height: Math.min(view.height, unten - view.y + 28) }, opts));
-      }
+      // Lesesicht: die Einbettung ist dort ein Inline-Kasten (`span.internal-embed`); der Knopf sitzt unten links im Bild.
+      await setWindowSize(cdp, 1000, 760);
+      await oeffneNotiz(cdp, NOTIZ, "preview");
+      const da = await pollUntil<boolean>(cdp, `return Array.from(document.querySelectorAll(".internal-embed .okit-drawpad-embed-btn")).some((b) => b.getBoundingClientRect().width > 0);`, 12_000, 300);
+      if (!da) throw new Error("Kein sichtbarer Knopf an der Einbettung in der Lesesicht");
+      await cdp.evaluate(`const img = Array.from(document.querySelectorAll(".workspace-leaf.mod-active .internal-embed img")).find((i) => i.getBoundingClientRect().width > 0); if (img && !img.complete) await new Promise((r) => img.addEventListener("load", r, { once: true })); return true;`);
+      await warte(600);
+      const view = await boxOf(cdp, ".workspace-leaf.mod-active .markdown-reading-view", 0);
+      const unten = await cdp.evaluate<number>(`const e = Array.from(document.querySelectorAll(".workspace-leaf.mod-active .internal-embed")).find((x) => x.getBoundingClientRect().width > 0); return e ? e.getBoundingClientRect().bottom : 0;`);
+      if (!view || unten === 0) throw new Error("Keine Lesesicht gefunden");
+      meldungen.push(await aufnahme(cdp, "embed.png", { ...view, height: Math.min(view.height, unten - view.y + 28) }, opts));
     }
 
     if (soll("phone-toolbar.png")) {
