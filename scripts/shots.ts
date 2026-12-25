@@ -170,7 +170,7 @@ async function main(): Promise<void> {
       }
       await schliesseFenster(cdp);
       if (soll("embed.png")) {
-        // Lesesicht: die Einbettung ist dort ein Inline-Kasten (`span.internal-embed`); der Knopf sitzt seit obsidian-kit 0.147.1 oben rechts im Bild.
+        // Lesesicht: die Einbettung ist dort ein Inline-Kasten (`span.internal-embed`); der Knopf sitzt unten links im Bild.
         await setWindowSize(cdp, 1000, 760);
         await oeffneNotiz(cdp, NOTIZ, "preview");
         const da = await pollUntil<boolean>(cdp, `return Array.from(document.querySelectorAll(".internal-embed .okit-drawpad-embed-btn")).some((b) => b.getBoundingClientRect().width > 0);`, 12_000, 300);
