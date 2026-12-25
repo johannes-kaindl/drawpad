@@ -30,7 +30,7 @@ const NOTIZ = "Garden plan";
 
 const MOTIVE = [
   { datei: "hero.png", klasse: "hero", zeigt: "Das Skizzen-Fenster auf einer iPad-Breite quer, hell, mit einer Handskizze (Sonne, Hügel, Haus, Baum) und der breiten Leiste" },
-  { datei: "embed.png", klasse: "feature", zeigt: "Dieselbe Skizze als Bild in einer Notiz (Lesesicht) mit dem Stift-Knopf oben rechts am Bild" },
+  { datei: "embed.png", klasse: "feature", zeigt: "Dieselbe Skizze als Bild in einer Notiz (Lesesicht) mit dem Stift-Knopf unten links am Bild" },
   { datei: "phone-toolbar.png", klasse: "detail", zeigt: "Die kompakte Leiste bei schmalem Fenster: Symbolknöpfe, Farbe und Strichbreite als je ein Knopf" },
   { datei: "settings.png", klasse: "detail", zeigt: "Den Einstellungs-Tab ganz, von der Hilfe-Zeile bis zur Messung" },
 ] as const;
