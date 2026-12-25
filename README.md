@@ -6,7 +6,9 @@
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.16.2%2B%20%C2%B7%20desktop%20%26%20mobile-7c3aed)
 
-<p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/hero.png" alt="A sketch of a house, hills, a tree and a sun, drawn in the DrawPad window; the toolbar above offers pen, eraser, three colours, three line widths, undo, redo, Done and Discard" width="820"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/hero-clip.webp" width="800" alt="The DrawPad window: a birthday cake with three candles is drawn stroke by stroke, a click on Done closes the window, and the sketch sits in the note Robin's birthday."></p>
+
+<p align="center">Draw, press Done, and the sketch sits in your note. Drawn with a mouse; picking the colours is cut out.</p>
 
 DrawPad is made for the iPad with the Apple Pencil, and it works the same with a graphics tablet, a mouse or a finger. A sketch is an ordinary SVG file in your vault. It sits in a note as a normal image, every plugin and every browser can read it, and Obsidian Sync transfers it in its default setting. Nothing leaves your device: the plugin makes no network requests.
 

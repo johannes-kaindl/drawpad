@@ -6,7 +6,9 @@
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE) [![Docs: CC BY-SA 4.0](https://img.shields.io/badge/docs-CC%20BY--SA%204.0-lightgrey.svg)](LICENSE-DOCS) ![Platform](https://img.shields.io/badge/platform-Obsidian%201.16.2%2B%20%C2%B7%20Desktop%20%26%20Mobil-7c3aed)
 
-<p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/hero.png" alt="Eine Skizze mit Haus, Hügeln, Baum und Sonne im DrawPad-Fenster; die Leiste darüber bietet Stift, Radierer, drei Farben, drei Strichbreiten, Rückgängig, Wiederholen, Fertig und Verwerfen" width="820"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/johannes-kaindl/drawpad/main/docs/images/hero-clip.webp" width="800" alt="Das DrawPad-Fenster: Eine Geburtstagstorte mit drei Kerzen entsteht Strich für Strich, ein Klick auf Done schließt das Fenster, und die Skizze steht in der Notiz Robin's birthday."></p>
+
+<p align="center">Zeichnen, „Done“ drücken, und die Skizze steht in deiner Notiz. Mit der Maus gezeichnet; das Wählen der Farben ist herausgeschnitten.</p>
 
 DrawPad ist für das iPad mit dem Apple Pencil gemacht und funktioniert genauso mit Grafiktablett, Maus oder Finger. Eine Skizze ist eine gewöhnliche SVG-Datei in deinem Vault. Sie steht in einer Notiz als normales Bild, jedes Plugin und jeder Browser liest sie, und Obsidian Sync überträgt sie in der Grundeinstellung. Nichts verlässt dein Gerät: Das Plugin stellt keine Netzwerkanfragen.
 

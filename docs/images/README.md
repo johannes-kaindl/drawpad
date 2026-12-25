@@ -1,14 +1,14 @@
 # Aufnahme-Vertrag für die README-Bilder
 
-Was jedes Bild zeigen muss und wie es entsteht. Erzeugt von `scripts/shots.ts` (`npm run shots`), geprüft von `npm run shots:check`.
+Was jedes Bild zeigen muss und wie es entsteht. Erzeugt von `scripts/shots.ts` (`npm run shots`), bis auf den Clip `hero-clip.webp`; geprüft von `npm run shots:check`.
 Der Bild-Standard (Klassenbreiten, Budgets, Einbettungsform) ist workspace-weit und wird hier nicht wiederholt: `_docs/readme/readme-spec.json`, Block `images`.
 
 ## Motive
 
 | Datei | Klasse | referenziert von | muss zeigen |
 |---|---|---|---|
-| `hero.png` | hero | `README.md`, `README.de.md` | Das Skizzen-Fenster in einem iPad-Querformat-Fenster (1180 × 820), helles Theme, breite Leiste (Stift, Radierer, drei Farben, drei Breiten, Rückgängig, Wiederholen, Fertig, Verwerfen) und eine Handskizze: Sonne, Hügel, Haus, Weg, Baum in drei Farben. |
-| `embed.png` | feature | `README.md`, `README.de.md` | Dieselbe Skizze als Bild in einer Notiz (Lesesicht) mit dem Stift-Knopf unten links im Bild. |
+| `hero-clip.webp` | hero-video | `README.md`, `README.de.md` (Kopf, Unterschrift darunter) | Der README-Clip aus clipwerk (`plugins/drawpad`, gebaut mit `bin/plugin-stueck drawpad`) aus der Aufnahme `zeichnen/` (§ Store listing; aufgenommen bei Commit `143f25d`, DrawPad 0.2.0, Obsidian 1.16.2): Eine Geburtstagstorte entsteht Strich für Strich, Klick auf „Done“, die Skizze steht in der Notiz. Jede Handlung wird vorher angesagt, der Rest des Fensters ist abgedunkelt. 12 s, 1280 px breit, animiertes WebP, eingebettet mit `width="800"`. Entsteht nicht mit `npm run shots`, wird von Hand kopiert. |
+| `embed.png` | feature | `README.md`, `README.de.md` | Eine Handskizze (Sonne, Hügel, Haus, Weg, Baum in drei Farben) als Bild in einer Notiz (Lesesicht) mit dem Stift-Knopf unten links im Bild. |
 | `phone-toolbar.png` | detail | `README.md`, `README.de.md` | Die kompakte Leiste bei einem 430 px breiten Fenster: Stift und Radierer als Symbolknöpfe, Farbe und Strichbreite als je ein Knopf mit dem Namen der Wahl, Rückgängig und Wiederholen als Symbole, in zwei Zeilen; darunter ein Strich. Als Vorschaubild verlinkt auf die Vollauflösung. |
 | `settings.png` | detail | `README.md`, `README.de.md` | Den Einstellungs-Tab ganz, von der Hilfe-Zeile bis zum Skizzen-Ordner („Sketch folder“), im Auslieferungszustand. Als Vorschaubild verlinkt auf die Vollauflösung. |
 
@@ -27,11 +27,11 @@ Bis obsidian-kit 0.147.0 saß der Stift-Knopf in der Lesesicht unter dem Bild st
 
 ## Status
 
-Vier von vier Bildern stehen (2026-12-11; `embed.png` und `settings.png` neu am 2026-12-24).
+Drei von drei Bildern stehen (2026-12-11; `embed.png` und `settings.png` neu am 2026-12-24). Am Kopf der README steht seit 2026-12-25 der Clip `hero-clip.webp` statt `hero.png`.
 
 ## Store listing
 
-The pictures for the Obsidian store and the README clip are composed in clipwerk from recordings of this repo, made by `scripts/listing.ts` (`npm run listing`). It never touches the images above. The output (`out/listing/`) is not tracked; next to each picture lies a JSON file with its size, the font size of the main spot, commit, versions and date.
+The pictures for the Obsidian store and the README clip are composed in clipwerk from recordings of this repo, made by `scripts/listing.ts` (`npm run listing`). It never touches the images above; the finished clip is copied to `hero-clip.webp` by hand. The output (`out/listing/`) is not tracked; next to each picture lies a JSON file with its size, the font size of the main spot, commit, versions and date.
 
 State: default theme in dark (the paper of a sketch stays light), no sidebars, no ribbon, no status bar, native menus off so the colour menu is Obsidian's own, "Low-latency drawing" off so a running stroke is certainly part of the recording. Desktop at normal zoom (three image pixels per CSS pixel, four for `fenster`); phone in Obsidian's mobile emulation, 440 × 956, four image pixels per CSS pixel. The emulation is not the device: on an iPhone, saving, drawing on and drawing with a finger are still unmeasured.
 
