@@ -377,7 +377,22 @@ const STAND: Standmotiv[] = [
 // Sequenz: die Torte wächst Strich für Strich, „Done“, sie steht in der Notiz
 // ---------------------------------------------------------------------------
 
+/** Kopfzeile des Tabs (Einstellung „Show tab title bar“); sie wiederholt nur den Titel der Notiz und nimmt dem niedrigen Clip-Fenster 40 px. */
+async function kopfzeile(cdp: Cdp, an: boolean): Promise<void> {
+  await cdp.evaluate(`app.vault.setConfig("showViewHeader", ${an}); app.updateViewHeaderDisplay(); await new Promise((r) => setTimeout(r, 300)); return true;`);
+  if ((await cdp.evaluate<boolean>(`return document.body.classList.contains("show-view-header");`)) !== an) throw new Error(`die Kopfzeile des Tabs ist nicht ${an ? "an" : "aus"}`);
+}
+
 async function sequenz(cdp: Cdp, herkunft: Herkunft): Promise<string> {
+  await kopfzeile(cdp, false);
+  try {
+    return await zeichnen(cdp, herkunft);
+  } finally {
+    await kopfzeile(cdp, true);
+  }
+}
+
+async function zeichnen(cdp: Cdp, herkunft: Herkunft): Promise<string> {
   const box = await fenster(cdp, SEQUENZ.breite, SEQUENZ.hoehe);
   const liste = vorlage().skizzen.torte;
   const z = zuege(liste);
