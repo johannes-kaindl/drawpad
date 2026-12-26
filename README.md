@@ -31,7 +31,7 @@ The settings tab, in full. Click the preview for the full picture.
 - **One file per sketch** — `<name>.svg`, no second file next to it. The raw points of every stroke are stored inside the SVG, so you can continue a sketch later; the picture itself shows ink on paper, in the light and in the dark theme.
 - **Full-screen drawing window** — a note shows only the picture and keeps scrolling freely. A pen button on every embedded sketch opens the window; the file menu and a command do the same.
 - **Pen, eraser, three colours, three widths, undo and redo** — colours carry a name as text, never colour alone. The eraser removes whole strokes.
-- **Pressure that fits the pencil** — the Apple Pencil reports only a narrow range of pressure, and its first point reports none; DrawPad maps what the device really delivers onto the full range.
+- **Pressure, where the pen delivers it** — DrawPad maps the range of pressure a pen reports onto the full range of the line. On the iPad measured so far, the Apple Pencil reports only one fixed value to Obsidian, so a line keeps one width there, and the settings say so.
 - **A surface without edges** — pan and zoom (0.25 to 4 times) while you draw; the file is cut to what you drew plus a margin.
 - **Settings for the feel of the pen** — width, smoothing, pressure influence, pressure curve, minimum distance, predicted points, paper on or off, and how a finger behaves.
 - **Safe with foreign files** — a sketch that was changed elsewhere, or an SVG from another source, is never overwritten; DrawPad offers it as a template for a new sketch.
@@ -64,10 +64,10 @@ Add `johannes-kaindl/drawpad` as a beta plugin in the BRAT plugin.
 1. Run the command **New sketch** (or use the ribbon icon or the editor's context menu). The drawing window opens full screen.
 2. Draw. Pick the pen, the eraser, a colour and a width in the bar at the top. *Undo* and *Redo* are there too.
 3. Press **Done**. DrawPad saves the file in your attachment folder (the folder you set under Settings → Files and links), or in the folder you choose for new sketches in DrawPad’s settings, and puts the link at the cursor of the note you were in. Without an open note only the file is created.
-4. **Draw on later:** tap the pen button on the embedded sketch, or use *Continue in DrawPad* in the file menu, or the command *Continue sketch …*, or put the cursor on the link and run *Continue selected sketch*.
+4. **Draw on later:** tap the pen button on the embedded sketch, or use *Continue in DrawPad* in the file menu, or the command *Continue sketch…*, or put the cursor on the link and run *Continue selected sketch*.
 5. **Discard** asks first. For a new sketch it moves the file to the trash and removes the link again; for an existing one it puts the earlier state back.
 
-While you draw, DrawPad saves a few seconds after your last change, so a crash loses little, and never after every stroke. A sketch with no strokes creates nothing.
+While you draw, DrawPad saves about ten seconds after your last change, so a crash loses little, and never after every stroke. A sketch with no strokes creates nothing.
 
 ### Pencil, finger and mouse
 
@@ -80,15 +80,15 @@ While you draw, DrawPad saves a few seconds after your last change, so a crash l
 | One finger on a device without a pen (iPhone) | draws; two fingers move |
 | Mouse, left button | draws; space plus drag, middle button or two fingers on the trackpad moves; Ctrl or Cmd plus wheel zooms |
 
-The setting **Finger** has three positions: *Automatic* (the finger draws until a pen has been seen on this device, then it moves), *Finger always draws* and *Finger never draws*. The setting and the memory of a seen pen belong to the device and are not synced, so an iPhone does not turn into an iPad.
+The setting **Finger** has three positions: *Automatic* (the finger draws until a pen has been seen on this device, then it moves), *Always draws* and *Never draws*. The setting and the memory of a seen pen belong to the device and are not synced, so an iPhone does not turn into an iPad.
 
 **Scribble on the iPad:** Scribble (Settings → Apple Pencil) can take quick strokes before they reach Obsidian. If strokes are missing or short, turn it off and try again. Whether it matters for DrawPad is still to be measured on the iPad and will be noted here.
 
 ## Configuration
 
-Settings → DrawPad. Help comes first, then the pen: width, smoothing, pressure influence, pressure curve and minimum distance; then predicted points, coalesced points, a desynchronized live layer, paper on or off, and the finger setting. *Restore defaults* sets the pen back to the values that felt right on the iPad. Commands have no default hotkeys.
+Settings → DrawPad. Help comes first, then the pen: width, smoothing, pressure influence, pressure curve and minimum distance; then *Show predicted points*, *Use coalesced events*, *Low-latency drawing*, *Paper under the strokes* and *Finger*; at the end *Record pressure samples* (off by default) and the *Sketch folder*. *Restore defaults* sets the pen back to the values that felt right on the iPad. Commands have no default hotkeys.
 
-`data.json` holds the settings. The finger setting and the memory of a seen pen live in the local storage of the device.
+`data.json` holds the settings. If you switch on *Record pressure samples*, the samples go into a file in the plugin folder; they contain no coordinates. The finger setting and the memory of a seen pen live in the local storage of the device.
 
 ## For plugin developers
 

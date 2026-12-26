@@ -31,7 +31,7 @@ Der Einstellungs-Tab, ganz. Ein Klick auf die Vorschau öffnet das ganze Bild.
 - **Eine Datei je Skizze** — `<Name>.svg`, keine zweite Datei daneben. Die Rohpunkte jedes Strichs stehen im SVG, du kannst also später weiterzeichnen; das Bild selbst zeigt Tinte auf Papier, im hellen wie im dunklen Theme.
 - **Zeichnen im Vollbild-Fenster** — eine Notiz zeigt nur das Bild und scrollt weiter frei. Ein Stift-Knopf an jeder eingebetteten Skizze öffnet das Fenster; das Dateimenü und ein Befehl tun dasselbe.
 - **Stift, Radierer, drei Farben, drei Breiten, Rückgängig und Wiederholen** — Farben tragen einen Namen als Text, nie nur Farbe. Der Radierer entfernt ganze Striche.
-- **Druck, der zum Pencil passt** — der Apple Pencil meldet nur einen schmalen Druckbereich, und sein erster Punkt meldet keinen; DrawPad bildet das, was das Gerät wirklich liefert, auf den ganzen Bereich ab.
+- **Druck, wo der Stift ihn liefert** — DrawPad bildet den Druckbereich, den ein Stift meldet, auf den ganzen Bereich der Linie ab. Am bisher gemessenen iPad meldet der Apple Pencil an Obsidian nur einen festen Wert, die Linie bleibt dort also gleich breit, und die Einstellungen sagen es.
 - **Eine Fläche ohne Rand** — Verschieben und Zoomen (0,25- bis 4-fach) beim Zeichnen; die Datei wird auf das Gezeichnete plus Rand zugeschnitten.
 - **Einstellungen für das Schreibgefühl** — Breite, Glättung, Druckeinfluss, Druckkurve, Mindestabstand, vorhergesagte Punkte, Papier an oder aus und das Verhalten des Fingers.
 - **Sicher mit fremden Dateien** — eine Skizze, die woanders geändert wurde, oder ein SVG aus anderer Quelle wird nie überschrieben; DrawPad bietet sie als Vorlage für eine neue Skizze an.
@@ -64,10 +64,10 @@ Empfohlen: **Einstellungen → Community-Plugins → Durchsuchen**, nach *DrawPa
 1. Den Befehl **Neue Skizze** ausführen (oder das Seitenleisten-Symbol oder das Kontextmenü des Editors nutzen). Das Zeichenfenster öffnet sich im Vollbild.
 2. Zeichnen. Stift, Radierer, Farbe und Breite stehen in der Leiste oben, dort auch *Rückgängig* und *Wiederholen*.
 3. **Fertig** drücken. DrawPad legt die Datei in deinem Anhangordner ab (der Ordner aus Einstellungen → Dateien und Links) oder in dem Ordner, den du in den DrawPad-Einstellungen für neue Skizzen wählst, und setzt den Link an die Cursorstelle der Notiz, in der du warst. Ohne offene Notiz entsteht nur die Datei.
-4. **Später weiterzeichnen:** den Stift-Knopf an der eingebetteten Skizze antippen, oder im Dateimenü *In DrawPad weiterzeichnen* wählen, oder den Befehl *Skizze weiterzeichnen …*, oder den Cursor auf den Link setzen und *Ausgewählte Skizze weiterzeichnen* ausführen.
+4. **Später weiterzeichnen:** den Stift-Knopf an der eingebetteten Skizze antippen, oder im Dateimenü *In DrawPad weiterzeichnen* wählen, oder den Befehl *Skizze weiterzeichnen…*, oder den Cursor auf den Link setzen und *Ausgewählte Skizze weiterzeichnen* ausführen.
 5. **Verwerfen** fragt vorher. Bei einer neuen Skizze kommt die Datei in den Papierkorb und der Link wird wieder entfernt; bei einer vorhandenen kommt der frühere Stand zurück.
 
-Beim Zeichnen speichert DrawPad einige Sekunden nach deiner letzten Änderung, damit ein Absturz wenig kostet, und nie nach jedem Strich. Eine Skizze ohne Striche legt nichts an.
+Beim Zeichnen speichert DrawPad etwa zehn Sekunden nach deiner letzten Änderung, damit ein Absturz wenig kostet, und nie nach jedem Strich. Eine Skizze ohne Striche legt nichts an.
 
 ### Pencil, Finger und Maus
 
@@ -80,15 +80,15 @@ Beim Zeichnen speichert DrawPad einige Sekunden nach deiner letzten Änderung, d
 | Ein Finger auf einem Gerät ohne Stift (iPhone) | zeichnet; zwei Finger verschieben |
 | Maus, linke Taste | zeichnet; Leertaste plus Ziehen, mittlere Taste oder zwei Finger am Trackpad verschieben; Strg oder Cmd plus Rad zoomt |
 
-Die Einstellung **Finger** hat drei Stellungen: *Automatisch* (der Finger zeichnet, bis auf diesem Gerät ein Stift gesehen wurde, danach verschiebt er), *Finger zeichnet immer* und *Finger zeichnet nie*. Die Einstellung und die Merkung eines gesehenen Stifts gehören zum Gerät und werden nicht synchronisiert, damit aus einem iPhone kein iPad wird.
+Die Einstellung **Finger** hat drei Stellungen: *Automatisch* (der Finger zeichnet, bis auf diesem Gerät ein Stift gesehen wurde, danach verschiebt er), *Zeichnet immer* und *Zeichnet nie*. Die Einstellung und die Merkung eines gesehenen Stifts gehören zum Gerät und werden nicht synchronisiert, damit aus einem iPhone kein iPad wird.
 
 **Scribble am iPad:** Scribble (Einstellungen → Apple Pencil) kann schnelle Striche abfangen, bevor sie Obsidian erreichen. Fehlen Striche oder sind sie zu kurz, schalte es aus und probiere es noch einmal. Ob es für DrawPad eine Rolle spielt, ist am iPad noch zu messen und wird hier nachgetragen.
 
 ## Konfiguration
 
-Einstellungen → DrawPad. Zuerst die Hilfe, dann der Stift: Breite, Glättung, Druckeinfluss, Druckkurve und Mindestabstand; danach vorhergesagte Punkte, gebündelte Punkte, eine unsynchronisierte Live-Ebene, Papier an oder aus und die Finger-Einstellung. *Startwerte wiederherstellen* setzt den Stift auf die Werte zurück, die sich am iPad richtig anfühlten. Die Befehle haben keine Tastenkürzel ab Werk.
+Einstellungen → DrawPad. Zuerst die Hilfe, dann der Stift: Breite, Glättung, Druckeinfluss, Druckkurve und Mindestabstand; danach *Vorhergesagte Punkte zeigen*, *Coalesced-Ereignisse nutzen*, *Zeichnen mit geringer Latenz*, *Papier unter den Strichen* und *Finger*; am Ende *Druckproben aufzeichnen* (ab Werk aus) und der *Skizzen-Ordner*. *Startwerte wiederherstellen* setzt den Stift auf die Werte zurück, die sich am iPad richtig anfühlten. Die Befehle haben keine Tastenkürzel ab Werk.
 
-In `data.json` stehen die Einstellungen. Die Finger-Einstellung und die Merkung eines gesehenen Stifts liegen im lokalen Speicher des Geräts.
+In `data.json` stehen die Einstellungen. Schaltest du *Druckproben aufzeichnen* ein, kommen die Proben in eine Datei im Plugin-Ordner; Koordinaten enthalten sie nicht. Die Finger-Einstellung und die Merkung eines gesehenen Stifts liegen im lokalen Speicher des Geräts.
 
 ## Für Plugin-Entwickler
 

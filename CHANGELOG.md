@@ -14,6 +14,12 @@ All notable changes to this project are documented here. The format follows [Kee
 - If a settings change cannot be saved, for example on a full disk, a notice says so. Until now it was lost without a message when Obsidian closed.
 - On a phone, the buttons of the sketch window no longer sit under the clock and the Dynamic Island, where a finger could not reach them. Tried on an iPhone: drawing, changing the colour and tapping **Done** work in portrait, and in landscape no button sits under the edges of the screen. Tablets and Android have not been tried.
 
+### Documentation
+
+- Troubleshooting explains what to do when the settings file cannot be read.
+- The README no longer says that the line follows the pressure of every Apple Pencil: the iPad measured so far reports only one fixed value.
+- SECURITY.md names every file DrawPad reads and writes.
+
 ## [0.2.0] — 2026-12-24
 
 
