@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.2] — 2026-12-30
+
 ### Fixed
 
 - The link to a new sketch goes where the cursor was when you started it, also if the note was edited, synced, renamed or closed meanwhile. If that place cannot be found for certain, nothing is written and a message names the sketch and the note. Before, the link could end up in another note opened in the same tab.
