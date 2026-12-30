@@ -63,9 +63,9 @@ Empfohlen: **Einstellungen → Community-Plugins → Durchsuchen**, nach *DrawPa
 
 1. Den Befehl **Neue Skizze** ausführen (oder das Seitenleisten-Symbol oder das Kontextmenü des Editors nutzen). Das Zeichenfenster öffnet sich im Vollbild.
 2. Zeichnen. Stift, Radierer, Farbe und Breite stehen in der Leiste oben, dort auch *Rückgängig* und *Wiederholen*.
-3. **Fertig** drücken. DrawPad legt die Datei in deinem Anhangordner ab (der Ordner aus Einstellungen → Dateien und Links) oder in dem Ordner, den du in den DrawPad-Einstellungen für neue Skizzen wählst, und setzt den Link an die Cursorstelle der Notiz, in der du warst. Ohne offene Notiz entsteht nur die Datei.
+3. **Fertig** drücken. DrawPad legt die Datei in deinem Anhangordner ab (der Ordner aus Einstellungen → Dateien und Links) oder in dem Ordner, den du in den DrawPad-Einstellungen für neue Skizzen wählst, und setzt den Link dorthin, wo der Cursor beim Beginn der Skizze stand, auch wenn die Notiz inzwischen bearbeitet oder umbenannt wurde. Lässt sich die Stelle nicht sicher finden, wird nichts geschrieben, und eine Meldung nennt Skizze und Notiz. Ohne offene Notiz, oder wenn ein anderes Plugin die Skizze angefordert hat, entsteht nur die Datei.
 4. **Später weiterzeichnen:** den Stift-Knopf an der eingebetteten Skizze antippen, oder im Dateimenü *In DrawPad weiterzeichnen* wählen, oder den Befehl *Skizze weiterzeichnen…*, oder den Cursor auf den Link setzen und *Ausgewählte Skizze weiterzeichnen* ausführen.
-5. **Verwerfen** fragt vorher. Bei einer neuen Skizze kommt die Datei in den Papierkorb und der Link wird wieder entfernt; bei einer vorhandenen kommt der frühere Stand zurück.
+5. **Verwerfen** fragt vorher. Bei einer neuen Skizze wird der Link entfernt und die Datei kommt in den Papierkorb; lässt sich der Link nicht sicher entfernen oder verlinkt eine andere Notiz die Skizze, bleibt sie erhalten; bei einer vorhandenen kommt der frühere Stand zurück.
 
 Beim Zeichnen speichert DrawPad etwa zehn Sekunden nach deiner letzten Änderung, damit ein Absturz wenig kostet, und nie nach jedem Strich. Eine Skizze ohne Striche legt nichts an.
 

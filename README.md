@@ -63,9 +63,9 @@ Add `johannes-kaindl/drawpad` as a beta plugin in the BRAT plugin.
 
 1. Run the command **New sketch** (or use the ribbon icon or the editor's context menu). The drawing window opens full screen.
 2. Draw. Pick the pen, the eraser, a colour and a width in the bar at the top. *Undo* and *Redo* are there too.
-3. Press **Done**. DrawPad saves the file in your attachment folder (the folder you set under Settings → Files and links), or in the folder you choose for new sketches in DrawPad’s settings, and puts the link at the cursor of the note you were in. Without an open note only the file is created.
+3. Press **Done**. DrawPad saves the file in your attachment folder (the folder you set under Settings → Files and links), or in the folder you choose for new sketches in DrawPad’s settings, and puts the link where the cursor was when you started the sketch, also if the note was edited or renamed meanwhile. If that place cannot be found for certain, nothing is written and a message names the sketch and the note. Without an open note, or when another plugin asked for the sketch, only the file is created.
 4. **Draw on later:** tap the pen button on the embedded sketch, or use *Continue in DrawPad* in the file menu, or the command *Continue sketch…*, or put the cursor on the link and run *Continue selected sketch*.
-5. **Discard** asks first. For a new sketch it moves the file to the trash and removes the link again; for an existing one it puts the earlier state back.
+5. **Discard** asks first. For a new sketch it removes the link and moves the file to the trash; if the link cannot be removed for certain, or another note links to the sketch, the sketch stays; for an existing one it puts the earlier state back.
 
 While you draw, DrawPad saves about ten seconds after your last change, so a crash loses little, and never after every stroke. A sketch with no strokes creates nothing.
 
