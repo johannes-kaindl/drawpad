@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - If the note cannot be saved, the message says so and names the sketch. Before, it counted as linked.
 - Discarding a sketch removes its link first. If the link cannot be removed for certain, or another note links to the sketch, the sketch stays and a message says so.
 - A sketch requested by another plugin no longer puts a link into the open note.
+- Rare losses of settings: a damaged `data.json` arriving from another device on a device that has none yet is no longer overwritten by your next change, and changes are still saved when the start of the plugin failed after reading its settings.
 
 ## [0.2.1] — 2026-12-26
 

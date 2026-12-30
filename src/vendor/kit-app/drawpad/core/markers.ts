@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.1, src/apps/drawpad/core/markers.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.172.0, src/apps/drawpad/core/markers.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Die Treffersuche „Cursor auf einem Link“. Die Erkennung „trägt DrawPad-Metadaten“ (Spec § 4.4) liegt beim Schreiber der Datei: code-kit `pure/sketch-svg` (`carriesDrawPadMetadata`, `DRAWPAD_HEAD_CHARS`). */
 
 export interface LinkCacheEntry {

@@ -1,4 +1,4 @@
-// vendored from obsidian-kit@0.171.1, src/apps/drawpad/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.172.0, src/apps/drawpad/strings.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Texte von DrawPad (UI-STANDARD §10): EN kanonisch, DE vollständig. Die Hilfe-Zeile der Einstellungen trägt das Kit (`helpSettingDefinitionFor`), hier stehen nur die Schlüssel der App; die Texte der Zeichenfläche
  *  und des Skizzen-Fensters stehen im Kit (`sketch-strings`). Die Schlüsselmengen prüft `tests/apps/drawpad/strings.test.ts`. */
 
@@ -12,6 +12,10 @@ export const DRAWPAD_STRINGS_EN: Record<string, string> = {
   "notice.noSketchAtCursor": "The cursor is not on a link to a sketch (SVG file).",
   "notice.noFile": "The file was not found.",
   "notice.noteNotLinked": "The sketch was saved as {0}; there was no open note to link it in.",
+  "notice.notLinked": "Sketch saved as {0}, but not linked in {1}.",
+  "notice.linkUnsaved": "Sketch saved as {0}.",
+  "notice.sketchKept": "Sketch {0} kept: its link in {1} could not be removed for certain.",
+  "notice.notTrashed": "Sketch {0} could not be moved to the trash and is still in the vault.",
   "notice.templateSaved": "New sketch saved as {0}.",
   "foreign.title": "Not a DrawPad sketch",
   "foreign.message": "“{0}” was not written by DrawPad or was changed since (for example in another program). It is not overwritten. You can use the picture as a template for a new sketch.",
@@ -74,6 +78,10 @@ export const DRAWPAD_STRINGS_DE: Record<string, string> = {
   "notice.noSketchAtCursor": "Der Cursor steht nicht auf einem Link zu einer Skizze (SVG-Datei).",
   "notice.noFile": "Die Datei wurde nicht gefunden.",
   "notice.noteNotLinked": "Die Skizze wurde als {0} gespeichert; es war keine Notiz offen, in die ein Link gehört.",
+  "notice.notLinked": "Skizze als {0} gespeichert, aber nicht in {1} verlinkt.",
+  "notice.linkUnsaved": "Skizze als {0} gespeichert.",
+  "notice.sketchKept": "Skizze {0} behalten: Ihr Link in {1} ließ sich nicht sicher entfernen.",
+  "notice.notTrashed": "Skizze {0} ließ sich nicht in den Papierkorb legen und liegt noch im Vault.",
   "notice.templateSaved": "Neue Skizze als {0} gespeichert.",
   "foreign.title": "Keine Skizze von DrawPad",
   "foreign.message": "„{0}“ stammt nicht von DrawPad oder wurde seither verändert (etwa in einem anderen Programm). Sie wird nicht überschrieben. Das Bild kann als Vorlage für eine neue Skizze dienen.",

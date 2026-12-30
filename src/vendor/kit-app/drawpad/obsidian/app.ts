@@ -1,34 +1,30 @@
-// vendored from obsidian-kit@0.171.1, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
+// vendored from obsidian-kit@0.172.0, src/apps/drawpad/obsidian/app.ts — do not hand-edit; re-vendor via tools/sync-kit.sh
 /** Ablauf von DrawPad (Spec § 3, 4.4, 5, 6): lädt die Einstellungen, setzt die Plugin-API v1 (`plugin.api = { version: 1, requestSketch }`), meldet Befehle, Seitenleisten-Symbol, Editor- und Dateimenü,
  *  den Knopf an der Einbettung und den Einstellungs-Tab an. Die Fläche und das Fenster sind Kit-Bausteine (`openSketchOutcome`); DrawPad trägt die Einstellungen, die Ablage und die Verdrahtung mit der Notiz.
  *
- *  **Neue Skizze** legt die Datei erst beim ersten Speichern an und setzt dann den Link (`generateMarkdownLink`, als Einbettung) an der Cursorstelle der offenen Notiz ein; Verwerfen entfernt Datei
- *  und Link wieder; ohne offene Notiz entsteht nur die Datei. **Weiterzeichnen** liest die Datei mit `readSketchSvg` (das Fenster tut es): fremdes oder verändertes SVG wird NIE überschrieben, DrawPad meldet es und
- *  bietet „Als Vorlage für eine neue Skizze“ an (neue Datei, das alte Bild liegt als Hintergrund unter der Fläche, Spec § 3). **API:** `requestSketch(req)` wie im Vertrag `drawpad-provider`, mit den Einstellungen
- *  und der Ablage des Nutzers; der Abnehmer setzt keinen Link, das ist seine Sache. */
-import { MarkdownView, Notice, Platform, TFile, type App, type Editor, type EditorPosition, type Menu, type Plugin } from "obsidian";
+ *  **Neue Skizze** legt die Datei erst beim ersten Speichern an und setzt dann den Link (`generateMarkdownLink`, als Einbettung) an der Cursorstelle der offenen Notiz ein (`NoteLink`); lässt sich die Stelle
+ *  nicht sicher wiederfinden, nennt eine Meldung den Pfad der Skizze. Verwerfen entfernt erst den Link, dann die Datei; kann noch ein Link stehen, bleibt auch die Skizze. Ohne offene Notiz entsteht nur die Datei.
+ *  **Weiterzeichnen** liest die Datei mit `readSketchSvg` (das Fenster tut es): fremdes oder verändertes SVG wird NIE überschrieben, DrawPad meldet es und bietet „Als Vorlage für eine neue Skizze“ an (neue Datei,
+ *  das alte Bild liegt als Hintergrund unter der Fläche, Spec § 3). **API:** `requestSketch(req)` wie im Vertrag `drawpad-provider`, mit den Einstellungen und der Ablage des Nutzers; der Abnehmer setzt keinen
+ *  Link, das ist seine Sache. */
+import { MarkdownView, Notice, Platform, TFile, type App, type Editor, type Menu, type Plugin } from "obsidian";
 import { t } from "../../../kit/i18n";
 import { isDrawPadApi, type DrawPadApi, type SketchRequest, type SketchResult } from "../../../kit/drawpad-provider";
-import { KEEP_LISTS } from "../../../kit/editor-write";
 import { confirmAction } from "../../../kit-obsidian/confirm";
 import { pickNote } from "../../../kit-obsidian/pick-note";
-import { openSketchOutcome, type OpenSketchModalOptions, type SketchForeignFile } from "../../../kit-obsidian/sketch-modal";
+import { openSketchOutcome, type OpenSketchModalOptions, type SketchForeignFile, type SketchOutcome } from "../../../kit-obsidian/sketch-modal";
 import { loadSketchDevice, saveSketchDevice } from "../../../kit-obsidian/sketch-device";
-import { openMarkdownView } from "../../../kit-obsidian/open-note";
 import { pluginDir } from "../../../kit-obsidian/plugin-dir";
 import { resolveLinkTarget } from "../../../kit-obsidian/resolve-link";
 import { linkAtCursor } from "../core/markers";
 import { DEFAULT_SETTINGS, loadSettings, resetSettings, toSurfaceOptions, withSetting, type DrawPadSettings } from "../core/settings";
 import { isSvgPath } from "../../../kit/rel-path";
 import { carriesDrawPadMetadata } from "../../../kit/sketch-svg";
-import { occursOnce, replaceOnce } from "../../../kit/replace-span";
 import { installEmbedButtons } from "../../../kit-obsidian/embed-buttons";
+import { NoteLink } from "./note-link";
 import { ProbeWriter } from "./probe-writer";
 import { constantPressure, observePressure, parsePressureSeen, type PressureSeen } from "../core/pressure";
 import { DrawPadSettingTab } from "./settings-tab";
-
-/** Die Notiz, in die eine neue Skizze verlinkt wird: Datei, Cursorstelle, Editor (falls noch offen). */
-interface NoteTarget { file: TFile; pos: EditorPosition; editor: Editor }
 
 /** Gerätelokal (wie `sketch-device`): ob der Stift dieses Geräts nur einen Druckwert meldet, hängt am Gerät, nicht am Vault. */
 const PRESSURE_KEY = "drawpad-pressure";
@@ -166,71 +162,72 @@ export class DrawpadApp {
   }
 
   // ── Abläufe ─────────────────────────────────────────────────────────────────────────────────────
-  private noteTarget(): NoteTarget | null {
-    const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-    if (view === null || view.file === null) return null;
-    return { file: view.file, pos: view.editor.getCursor(), editor: view.editor };
+  private noteLink(): NoteLink | null {
+    return NoteLink.at(this.app, this.app.workspace.getActiveViewOfType(MarkdownView));
   }
 
   /** Neue Skizze; mit `background` als Vorlage („Als Vorlage für eine neue Skizze“). Liefert das Ergebnis oder `null`. */
   async newSketch(extra: { background?: SketchRequest["background"] } = {}): Promise<SketchResult | null> {
-    const note = this.noteTarget();
-    let linked: string | null = null;
-    const req: SketchRequest = { caller: "drawpad", save: { notePath: note?.file.path ?? null }, ...(extra.background !== undefined ? { background: extra.background } : {}) };
-    const result = await this.open(req, {
-      onCreated: (file) => { if (note !== null) linked = this.insertLink(note, file); },
-      onDiscarded: () => { if (note !== null && linked !== null) void this.removeLink(note.file, linked); linked = null; },
-    });
-    if (result?.file !== undefined && note === null) new Notice(t("notice.noteNotLinked", result.file.path));
-    return result;
+    const link = this.noteLink();
+    const req: SketchRequest = { caller: "drawpad", save: { notePath: link?.note.path ?? null }, ...(extra.background !== undefined ? { background: extra.background } : {}) };
+    const out = await this.openOutcome(req, link);
+    if (out.kind !== "done") return null;
+    if (link !== null) await this.tellUnlinked(link);
+    else if (out.result.file !== undefined) new Notice(t("notice.noteNotLinked", out.result.file.path));
+    return out.result;
+  }
+
+  /** Sagt je Skizze ohne sicheren Link in der Notiz, wo sie liegt; `false`, wenn es nichts zu sagen gab. */
+  private async tellUnlinked(link: NoteLink): Promise<boolean> {
+    const missing = await link.unlinked();
+    for (const { sketch, unsaved, why } of missing) {
+      const what = unsaved ? t("notice.linkUnsaved", sketch.path) : t("notice.notLinked", sketch.path, link.note.basename);
+      new Notice(why === null ? what : `${what} ${why}`);
+    }
+    return missing.length > 0;
   }
 
   /** Weiterzeichnen: das Fenster öffnet die Datei; fremd oder verändert → Angebot „Als Vorlage“. */
   async continueSketch(file: TFile): Promise<SketchResult | null> {
     const req: SketchRequest = { caller: "drawpad", save: { notePath: file.path, file: file.path } };
-    return this.openWithTemplateOffer(req, {});
+    return this.openWithTemplateOffer(req);
   }
 
   /** Der Anbieter-Aufruf aus dem Vertrag: dieselben Abläufe, ohne Link in einer Notiz. */
   async requestSketch(req: SketchRequest): Promise<SketchResult | null> {
-    try { return await this.openWithTemplateOffer(req, {}); } catch { return null; }
+    try { return await this.openWithTemplateOffer(req); } catch { return null; }
   }
 
-  private async openWithTemplateOffer(req: SketchRequest, hooks: Pick<OpenSketchModalOptions, "onCreated" | "onDiscarded">): Promise<SketchResult | null> {
-    const foreign = await this.openOutcome(req, hooks);
-    if (foreign.kind === "done") return foreign.result;
-    if (foreign.kind === "cancelled") return null;
-    return this.offerTemplate(req, foreign.foreign, hooks);
+  private async openWithTemplateOffer(req: SketchRequest): Promise<SketchResult | null> {
+    const out = await this.openOutcome(req, null);
+    if (out.kind === "done") return out.result;
+    if (out.kind === "cancelled") return null;
+    return this.offerTemplate(req, out.foreign);
   }
 
   /** Fremdes oder verändertes SVG: nie überschreiben; nach Bestätigung eine NEUE Skizze mit dem alten Bild als Hintergrund. */
-  private async offerTemplate(req: SketchRequest, foreign: SketchForeignFile, hooks: Pick<OpenSketchModalOptions, "onCreated" | "onDiscarded">): Promise<SketchResult | null> {
+  private async offerTemplate(req: SketchRequest, foreign: SketchForeignFile): Promise<SketchResult | null> {
     const yes = await confirmAction(this.app, { title: t("foreign.title"), message: t("foreign.message", foreign.file.name), confirmLabel: t("foreign.confirm"), cancelLabel: t("foreign.cancel"), warning: false });
     if (!yes) return null;
-    const note = this.noteTarget();
-    let linked: string | null = null;
+    const link = this.noteLink();
     const next: SketchRequest = {
       caller: req.caller,
       ...(req.frame !== undefined ? { frame: req.frame } : {}),
       background: { svg: foreign.text, ...(req.background?.opacity !== undefined ? { opacity: req.background.opacity } : {}) },
-      save: { notePath: note?.file.path ?? (req.save !== false && req.save !== undefined ? req.save.notePath : null) },
+      save: { notePath: link?.note.path ?? (req.save !== false && req.save !== undefined ? req.save.notePath : null) },
       ...(req.signal !== undefined ? { signal: req.signal } : {}),
     };
-    const out = await this.openOutcome(next, {
-      onCreated: (file) => { hooks.onCreated?.(file); if (note !== null && req.caller === "drawpad") linked = this.insertLink(note, file); },
-      onDiscarded: (file) => { hooks.onDiscarded?.(file); if (note !== null && linked !== null) void this.removeLink(note.file, linked); linked = null; },
-    });
+    // Einen Link setzt nur DrawPad selbst; ein Abnehmer der API macht das mit dem Ergebnis.
+    const own = req.caller === "drawpad" ? link : null;
+    const out = await this.openOutcome(next, own);
     if (out.kind !== "done") return null;
-    if (out.result.file !== undefined) new Notice(t("notice.templateSaved", out.result.file.path));
+    const told = own !== null && (await this.tellUnlinked(own));
+    if (out.result.file !== undefined && !told) new Notice(t("notice.templateSaved", out.result.file.path));
     return out.result;
   }
 
-  private async open(req: SketchRequest, hooks: Pick<OpenSketchModalOptions, "onCreated" | "onDiscarded">): Promise<SketchResult | null> {
-    const out = await this.openOutcome(req, hooks);
-    return out.kind === "done" ? out.result : null;
-  }
-
-  private openOutcome(req: SketchRequest, hooks: Pick<OpenSketchModalOptions, "onCreated" | "onDiscarded">): ReturnType<typeof openSketchOutcome> {
+  /** Öffnet das Fenster; mit `link` steht eine neue Skizze in der Notiz, sobald ihre Datei entsteht, und verschwindet beim Verwerfen zuerst dort. */
+  private async openOutcome(req: SketchRequest, link: NoteLink | null): Promise<SketchOutcome> {
     const s = toSurfaceOptions(this.settings);
     const probe = this.settings.recordPressure ? this.probeWriter() : null;
     const opts: OpenSketchModalOptions = {
@@ -240,10 +237,19 @@ export class DrawpadApp {
       style: s.style,
       ...(s.paper === null ? { paper: null } : {}),
       ...(this.settings.folder !== "" ? { folder: this.settings.folder } : {}),
-      ...hooks,
+      ...(link === null ? {} : {
+        onCreated: (sketch: TFile) => { link.insert(sketch); },
+        beforeDiscard: async (sketch: TFile) => {
+          const still = await link.release(sketch);
+          if (still !== null) new Notice(t("notice.sketchKept", sketch.path, still));
+          return still === null;
+        },
+      }),
       onRawStroke: (sample) => { this.watchPressure(sample); if (probe !== null) void probe.add(sample); },
     };
-    return openSketchOutcome(this.app, opts);
+    const out = await openSketchOutcome(this.app, opts);
+    if (out.kind === "cancelled" && out.untrashed !== undefined) new Notice(t("notice.notTrashed", out.untrashed.path));
+    return out;
   }
 
   private probeWriter(): ProbeWriter {
@@ -256,32 +262,6 @@ export class DrawpadApp {
       });
     }
     return this.probes;
-  }
-
-  // ── Link in der Notiz ───────────────────────────────────────────────────────────────────────────
-  /** Setzt `![[Skizze …]]` (Linkformat aus Obsidians Einstellung) an die Cursorstelle; liefert den eingesetzten Text. */
-  private insertLink(note: NoteTarget, file: TFile): string {
-    let text = this.app.fileManager.generateMarkdownLink(file, note.file.path);
-    if (!text.startsWith("!")) text = `!${text}`;
-    const view = openMarkdownView(this.app, note.file);
-    if (view !== null) view.editor.replaceRange(text, note.pos, undefined, KEEP_LISTS);
-    else void this.app.vault.process(note.file, (data) => `${data}${data.endsWith("\n") || data === "" ? "" : "\n"}${text}\n`);
-    return text;
-  }
-
-  /** Nimmt den eingesetzten Link wieder heraus (Verwerfen einer neuen Skizze). Nur wenn er genau einmal dasteht (`replaceOnce`): steht derselbe Link mehrmals, ist nicht entscheidbar, welcher der eingesetzte war,
-   *  und es geschieht nichts, ebenso wenn er fehlt. Ist die Notiz offen, geht es über den Editor: dort steht der Link schon, auf der Platte (noch) nicht, und ein Umweg über die Datei ließe ihn beim
-   *  nächsten Speichern des Editors wieder auftauchen. */
-  private async removeLink(note: TFile, text: string): Promise<void> {
-    const view = openMarkdownView(this.app, note);
-    if (view !== null) {
-      const value = view.editor.getValue();
-      if (!occursOnce(value, text)) return;
-      const at = value.indexOf(text);
-      view.editor.replaceRange("", view.editor.offsetToPos(at), view.editor.offsetToPos(at + text.length), KEEP_LISTS);
-      return;
-    }
-    await this.app.vault.process(note, (data) => replaceOnce(data, text, "") ?? data);
   }
 }
 
