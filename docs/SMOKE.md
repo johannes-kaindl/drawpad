@@ -19,6 +19,7 @@ Runs with `npm run smoke:gui -- --port <port>` against a second Obsidian instanc
 | A3 | The commands "New sketch", "Continue sketch …" and "Continue selected sketch" exist with the prefix `drawpad:` | `app.commands.listCommands()` |
 | B1 | "New sketch" creates the file and the link at the first save; without a stroke nothing is created | real pointer events in the window, "Done" clicked, attachment folder and note read |
 | B2 | "Discard" (after the confirmation) removes the file (trash) and the link again | note and folder read |
+| B3 | The link goes to the place where the cursor was (line 2), also when the note is in reading view or another note is open at the moment of saving; the other note stays as it is | cursor set, window opened, the tab switched under it, one stroke, "Done", both notes read |
 | C1 | The pen button on an embedded sketch is at least 44 px high and wide and has a non-empty `aria-label` | `getBoundingClientRect` and attribute in the reading view |
 | C2 | The file menu of an `.svg` file with DrawPad metadata offers "Continue in DrawPad" | `app.workspace.trigger("file-menu", …)` with a `Menu` |
 | C3 | "Continue sketch …" opens the file picker and lists only `.svg` files | command by id, list read |

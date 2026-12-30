@@ -1,7 +1,7 @@
 /**
  * GUI-Smoke — fährt die Prüfpunkte aus docs/SMOKE.md gegen ein LAUFENDES Obsidian (CORE-TEST-02 b).
  *
- * STAND (Welle 46): dreizehn Punkte gegen die echte App. Gezeichnet wird mit echten Zeigerereignissen
+ * STAND (Welle 50): Punkte gegen die echte App. Gezeichnet wird mit echten Zeigerereignissen
  * (`Input.dispatchMouseEvent` für Maus und Stift, `Input.dispatchTouchEvent` für den Finger, siehe `scripts/sketch-input.ts`), die Anker stammen aus den vendorten Quellen (`okit-sketch-*`, `okit-drawpad-embed-btn`).
  * Grenze: das Dateimenü (C2) wird mit einer Menü-Attrappe ausgelöst, nicht mit einem Rechtsklick; Stift und Finger sind von CDP erzeugt, nicht von einem Gerät:
  * Apple Pencil, Handballen, Scribble und die WebView des iPads bleiben ungemessen.
@@ -9,6 +9,7 @@
  * Soll-Liste (Spec § 4.4, § 5, § 6):
  *   A1 Plugin aktiv · A2 API `version: 1` und `requestSketch` · A3 Befehle „Neue Skizze“, „Skizze weiterzeichnen …“, „Ausgewählte Skizze weiterzeichnen“
  *   B1 Neue Skizze legt Datei UND Link an (erst beim ersten Speichern; ohne Striche nichts) · B2 Verwerfen entfernt Datei und Link
+ *   B3 Der Link geht an die gemerkte Stelle, auch wenn beim Speichern der Lesemodus oder eine andere Notiz offen ist
  *   C1 Weiterzeichnen-Knopf an der Einbettung, mindestens 44 px, mit `aria-label` · C2 Dateimenü „In DrawPad weiterzeichnen“ · C3 Befehl „Skizze weiterzeichnen …“
  *   C4 Der Knopf sitzt innerhalb der Einbettung (unten links im Bild, seit 0.1.2), in Lesesicht UND Live-Vorschau
  *   E1 Stift (`pointerType: pen`) zeichnet, der Druck landet in der Datei, das Gerät merkt sich den Stift · E2 der Finger zeichnet vor dem ersten Stift, danach verschiebt er nur
@@ -73,9 +74,10 @@ const PUNKTE = [
   "D4 Skizzen-Ordner: leer legt im Anhangordner ab, gesetzt im genannten Ordner",
   "L1 Neben nummerierten Zeilen: Einsetzen und Verwerfen einer Skizze lassen die Zahlen stehen",
   "U1 Update: Skizze und Einstellungen der Vorversion bleiben, Weiterzeichnen ergänzt nur",
+  "B3 Der Link geht an die gemerkte Stelle, auch wenn beim Speichern der Lesemodus oder eine andere Notiz offen ist",
 ] as const;
 
-const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4, P_E1, P_E2, P_D3, P_E3, P_D4, P_L1, P_U1] = PUNKTE;
+const [, , , P_B1, P_B2, P_C1, P_C2, P_C3, P_D1, P_D2, P_C4, P_E1, P_E2, P_D3, P_E3, P_D4, P_L1, P_U1, P_B3] = PUNKTE;
 
 const bilanz = createBilanz({ punkte: PUNKTE });
 const { record, unmeasured } = bilanz;
@@ -303,6 +305,51 @@ async function main(): Promise<void> {
       const dateiWeg = nachher.length === vorher.length && JSON.stringify(nachher) === JSON.stringify(vorher);
       record(P_B2, angelegt !== null && Boolean(linkDa) && Boolean(dialog) && zu && dateiWeg && textNachher === textVorher,
         `Datei nach Zwischenspeichern: ${angelegt ? "da" : "nie angelegt"}, Link zwischendurch=${Boolean(linkDa)}, Bestätigung=${Boolean(dialog)}, Fenster zu=${zu}, Dateien vorher/nachher=${q(vorher)}/${q(nachher)}, Notiz wie vorher=${textNachher === textVorher}`);
+    });
+
+    // B3: Skizze an Zeile 2 beginnen, dann wechselt das Blatt darunter (Lesemodus bzw. andere Notiz), erst danach wird gespeichert.
+    await bilanz.punkt(P_B3, async () => {
+      const ANDERE = "Other note";
+      const ANDERER_TEXT = "# Other note\n\nThis note must stay as it is.\n";
+      const faelle: { name: string; wechsel: () => Promise<unknown> }[] = [
+        { name: "Lesemodus", wechsel: () => oeffneNotiz(cdp, NOTIZ, "preview") },
+        { name: "andere Notiz", wechsel: () => oeffneNotiz(cdp, ANDERE, "source") },
+      ];
+      const teile: string[] = [];
+      let gut = true;
+      await cdp.evaluate(`
+        if (!app.vault.getMarkdownFiles().some((x) => x.basename === ${q(ANDERE)})) await app.vault.create(${q(ANDERE)} + ".md", ${q(ANDERER_TEXT)});
+        return true;
+      `);
+      try {
+        for (const fall of faelle) {
+          await raeumeAuf();
+          await oeffneNotiz(cdp, NOTIZ, "source");
+          await cdp.evaluate(`const e = app.workspace.activeEditor.editor; e.setCursor({ line: 1, ch: 0 }); e.focus(); return true;`);
+          await cdp.evaluate(`app.commands.executeCommandById("drawpad:new-sketch"); return true;`);
+          const box = await warteAufFenster(cdp);
+          if (!box) { gut = false; teile.push(`${fall.name}: das Fenster öffnete sich nicht`); continue; }
+          await fall.wechsel();
+          await zeichne(cdp, box, strich);
+          await klickeKnopf("Done");
+          await warteBisZu(cdp);
+          const text = await pollUntil<string>(cdp, `
+            const n = app.vault.getMarkdownFiles().find((x) => x.basename === ${q(NOTIZ)});
+            const t = n ? await app.vault.read(n) : "";
+            return t.includes("![[") ? t : null;
+          `, 8000, 300);
+          await new Promise((r) => setTimeout(r, 2500));
+          const andere = await cdp.evaluate<string>(`return await app.vault.read(app.vault.getMarkdownFiles().find((x) => x.basename === ${q(ANDERE)}));`);
+          const zeile = (text ?? "").split("\n")[1] ?? "";
+          const amPlatz = zeile.includes("![[") && (text ?? "").startsWith("# Sketch note\n") && (text ?? "").includes("A plain note for the smoke run.");
+          if (!amPlatz || andere !== ANDERER_TEXT) gut = false;
+          teile.push(`${fall.name}: Link ${amPlatz ? "in Zeile 2" : text === null ? "FEHLT" : "an falscher Stelle"}, andere Notiz ${andere === ANDERER_TEXT ? "unverändert" : "GEÄNDERT"}`);
+        }
+        record(P_B3, gut, teile.join(" · "));
+      } finally {
+        await cdp.evaluate(`const n = app.vault.getMarkdownFiles().find((x) => x.basename === ${q(ANDERE)}); if (n) await app.vault.delete(n, true); return true;`);
+        await raeumeAuf();
+      }
     });
 
     // --- E · Stift und Finger ---------------------------------------------------------------
